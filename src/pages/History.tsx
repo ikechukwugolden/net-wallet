@@ -38,15 +38,17 @@ const History = () => {
         {/* Filters */}
         <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
           {['all', 'sent', 'received', 'swapped', 'bought'].map(f => (
-            <button
+            <motion.button
               key={f}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
               onClick={() => setFilter(f)}
-              className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium capitalize transition-colors ${
-                filter === f ? 'gradient-primary text-primary-foreground' : 'bg-secondary/50 text-muted-foreground'
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium capitalize transition-all ${
+                filter === f ? 'gradient-primary text-primary-foreground shadow-lg shadow-primary/20' : 'bg-secondary/50 text-muted-foreground hover:bg-secondary/80'
               }`}
             >
               {f}
-            </button>
+            </motion.button>
           ))}
         </div>
 
@@ -60,8 +62,9 @@ const History = () => {
                 key={tx.id}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.03 }}
-                className="glass-card flex items-center justify-between rounded-xl p-4"
+                transition={{ delay: i * 0.04 }}
+                whileHover={{ scale: 1.01, x: 4 }}
+                className="glass-card flex items-center justify-between rounded-2xl p-4 cursor-pointer hover:bg-secondary/20 transition-all"
               >
                 <div className="flex items-center gap-3">
                   <div className={`flex h-10 w-10 items-center justify-center rounded-full ${config.bg}`}>
@@ -69,7 +72,7 @@ const History = () => {
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <p className="font-medium text-foreground text-sm">{config.label} {tx.token}</p>
+                      <p className="font-semibold text-foreground text-sm">{config.label} {tx.token}</p>
                       {tx.toToken && <span className="text-xs text-muted-foreground">→ {tx.toToken}</span>}
                     </div>
                     <div className="flex items-center gap-2 mt-0.5">
@@ -80,7 +83,7 @@ const History = () => {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className={`text-sm font-medium ${tx.type === 'sent' ? 'text-destructive' : 'text-foreground'}`}>
+                  <p className={`text-sm font-semibold ${tx.type === 'sent' ? 'text-destructive' : 'text-success'}`}>
                     {tx.type === 'sent' ? '-' : '+'}{tx.amount} {tx.token}
                   </p>
                   <span className={`inline-block mt-1 rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${STATUS_STYLE[tx.status]}`}>
