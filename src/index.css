@@ -17,6 +17,7 @@
 
     --primary: 217 91% 60%;
     --primary-foreground: 0 0% 100%;
+    --primary-glow: 265 80% 60%;
 
     --secondary: 230 15% 18%;
     --secondary-foreground: 220 20% 85%;
@@ -83,6 +84,10 @@
     background: linear-gradient(135deg, hsl(217, 91%, 60%), hsl(265, 80%, 60%));
   }
 
+  .gradient-primary-hover {
+    background: linear-gradient(135deg, hsl(217, 91%, 55%), hsl(265, 80%, 55%));
+  }
+
   .gradient-success {
     background: linear-gradient(135deg, hsl(142, 71%, 45%), hsl(160, 70%, 40%));
   }
@@ -94,7 +99,60 @@
     background-clip: text;
   }
 
+  .gradient-border {
+    position: relative;
+    border: none;
+  }
+
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, hsl(217, 91%, 60% / 0.5), hsl(265, 80%, 60% / 0.5));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
   .safe-bottom {
     padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5rem);
   }
+
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--glass) / 0) 0%,
+      hsl(var(--glass-border) / 0.3) 50%,
+      hsl(var(--glass) / 0) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+  }
+
+  .token-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33% { transform: translateY(-8px) rotate(1deg); }
+  66% { transform: translateY(4px) rotate(-1deg); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.05); }
 }
