@@ -1,29 +1,60 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { TRANSACTIONS } from "@/data/mock";
 import { ArrowLeft, ArrowUpRight, ArrowDownLeft, ArrowLeftRight, CreditCard } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 
-const TYPE_CONFIG = {
-  sent: { icon: ArrowUpRight, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Sent' },
-  received: { icon: ArrowDownLeft, color: 'text-success', bg: 'bg-success/10', label: 'Received' },
-  swapped: { icon: ArrowLeftRight, color: 'text-warning', bg: 'bg-warning/10', label: 'Swapped' },
-  bought: { icon: CreditCard, color: 'text-primary', bg: 'bg-primary/10', label: 'Bought' },
+const TYPE_CONFIG: Record<string, { icon: any; color: string; bg: string; label: string }> = {
+  send: { icon: ArrowUpRight, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Sent' },
+  receive: { icon: ArrowDownLeft, color: 'text-success', bg: 'bg-success/10', label: 'Received' },
+  swap: { icon: ArrowLeftRight, color: 'text-warning', bg: 'bg-warning/10', label: 'Swapped' },
 };
 
-const STATUS_STYLE = {
+const STATUS_STYLE: Record<string, string> = {
   completed: 'bg-success/10 text-success',
   pending: 'bg-warning/10 text-warning',
   failed: 'bg-destructive/10 text-destructive',
 };
 
+interface Transaction {
+  id: string;
+  type: string;
+  token: string;
+  amount: number;
+  network: string;
+  status: string;
+  to_address: string | null;
+  from_address: string | null;
+  tx_hash: string | null;
+  created_at: string;
+}
+
 const History = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [filter, setFilter] = useState<string>('all');
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const filtered = filter === 'all' ? TRANSACTIONS : TRANSACTIONS.filter(t => t.type === filter);
+  useEffect(() => {
+    if (!user) return;
+    const fetchTx = async () => {
+      const { data, error } = await supabase
+        .from('transactions')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (data) setTransactions(data as Transaction[]);
+      setLoading(false);
+    };
+    fetchTx();
+  }, [user]);
+
+  const filtered = filter === 'all' ? transactions : transactions.filter(t => t.type === filter);
 
   return (
     <div className="min-h-screen bg-background pb-24">
@@ -35,16 +66,14 @@ const History = () => {
           <h1 className="font-display text-xl font-bold text-foreground">Transaction History</h1>
         </div>
 
-        {/* Filters */}
         <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
-          {['all', 'sent', 'received', 'swapped', 'bought'].map(f => (
+          {['all', 'send', 'receive', 'swap'].map(f => (
             <motion.button
               key={f}
-              whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => setFilter(f)}
               className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium capitalize transition-all ${
-                filter === f ? 'gradient-primary text-primary-foreground shadow-lg shadow-primary/20' : 'bg-secondary/50 text-muted-foreground hover:bg-secondary/80'
+                filter === f ? 'gradient-primary text-primary-foreground' : 'bg-secondary/50 text-muted-foreground hover:bg-secondary/80'
               }`}
             >
               {f}
@@ -52,48 +81,57 @@ const History = () => {
           ))}
         </div>
 
-        {/* Transactions */}
-        <div className="space-y-2">
-          {filtered.map((tx, i) => {
-            const config = TYPE_CONFIG[tx.type];
-            const Icon = config.icon;
-            return (
-              <motion.div
-                key={tx.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.04 }}
-                whileHover={{ scale: 1.01, x: 4 }}
-                className="glass-card flex items-center justify-between rounded-2xl p-4 cursor-pointer hover:bg-secondary/20 transition-all"
-              >
-                <div className="flex items-center gap-3">
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-full ${config.bg}`}>
-                    <Icon className={`h-5 w-5 ${config.color}`} />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
+        {loading ? (
+          <div className="text-center py-12">
+            <div className="h-8 w-8 rounded-full gradient-primary animate-spin mx-auto mb-3" />
+            <p className="text-muted-foreground text-sm">Loading transactions...</p>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground">No transactions yet</p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {filtered.map((tx, i) => {
+              const config = TYPE_CONFIG[tx.type] || TYPE_CONFIG.send;
+              const Icon = config.icon;
+              return (
+                <motion.div
+                  key={tx.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.04 }}
+                  className="glass-card flex items-center justify-between rounded-2xl p-4"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className={`flex h-10 w-10 items-center justify-center rounded-full ${config.bg}`}>
+                      <Icon className={`h-5 w-5 ${config.color}`} />
+                    </div>
+                    <div>
                       <p className="font-semibold text-foreground text-sm">{config.label} {tx.token}</p>
-                      {tx.toToken && <span className="text-xs text-muted-foreground">→ {tx.toToken}</span>}
-                    </div>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-xs text-muted-foreground">{tx.chain}</span>
-                      <span className="text-xs text-muted-foreground">•</span>
-                      <span className="text-xs text-muted-foreground">{tx.date}</span>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <span className="text-xs text-muted-foreground">{tx.network}</span>
+                        <span className="text-xs text-muted-foreground">•</span>
+                        <span className="text-xs text-muted-foreground">{new Date(tx.created_at).toLocaleDateString()}</span>
+                      </div>
+                      {tx.tx_hash && (
+                        <p className="text-[10px] text-muted-foreground/60 font-mono mt-0.5">{tx.tx_hash.slice(0, 16)}...</p>
+                      )}
                     </div>
                   </div>
-                </div>
-                <div className="text-right">
-                  <p className={`text-sm font-semibold ${tx.type === 'sent' ? 'text-destructive' : 'text-success'}`}>
-                    {tx.type === 'sent' ? '-' : '+'}{tx.amount} {tx.token}
-                  </p>
-                  <span className={`inline-block mt-1 rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${STATUS_STYLE[tx.status]}`}>
-                    {tx.status}
-                  </span>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
+                  <div className="text-right">
+                    <p className={`text-sm font-semibold ${tx.type === 'send' ? 'text-destructive' : 'text-success'}`}>
+                      {tx.type === 'send' ? '-' : '+'}{tx.amount} {tx.token}
+                    </p>
+                    <span className={`inline-block mt-1 rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${STATUS_STYLE[tx.status] || ''}`}>
+                      {tx.status}
+                    </span>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <BottomNav />
