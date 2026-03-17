@@ -38,9 +38,10 @@ export function importWalletFromPrivateKey(privateKey: string): Omit<WalletData,
 
 async function deriveKey(password: string, salt: Uint8Array): Promise<CryptoKey> {
   const enc = new TextEncoder();
-  const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password) as ArrayBuffer, 'PBKDF2', false, ['deriveKey']);
+  const encoded = enc.encode(password);
+  const keyMaterial = await crypto.subtle.importKey('raw', encoded.buffer as ArrayBuffer, 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+    { name: 'PBKDF2', salt: salt.buffer as ArrayBuffer, iterations: 100000, hash: 'SHA-256' },
     keyMaterial,
     { name: 'AES-GCM', length: 256 },
     false,
