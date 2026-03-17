@@ -2,20 +2,23 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { MOCK_WALLET_ADDRESS, TOKENS } from "@/data/mock";
 import { ArrowLeft, Copy, Check, Share2 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import TokenIcon from "@/components/TokenIcon";
 import BottomNav from "@/components/BottomNav";
 import { toast } from "sonner";
+import { useWallet } from "@/contexts/WalletContext";
+import { SUPPORTED_NETWORKS } from "@/lib/networks";
 
 const Receive = () => {
   const navigate = useNavigate();
+  const { address, selectedNetwork } = useWallet();
   const [copied, setCopied] = useState(false);
-  const [selectedToken, setSelectedToken] = useState(TOKENS[0]);
+
+  const network = SUPPORTED_NETWORKS.find(n => n.id === selectedNetwork);
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(MOCK_WALLET_ADDRESS);
+    if (!address) return;
+    navigator.clipboard.writeText(address);
     setCopied(true);
     toast.success("Address copied!");
     setTimeout(() => setCopied(false), 2000);
@@ -35,30 +38,17 @@ const Receive = () => {
           <h1 className="font-display text-xl font-bold text-foreground">Receive</h1>
         </div>
 
-        {/* Token Chips */}
-        <div className="flex flex-wrap gap-2 mb-6">
-          {TOKENS.slice(0, 5).map(t => (
-            <button
-              key={t.symbol}
-              onClick={() => setSelectedToken(t)}
-              className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-all ${
-                selectedToken.symbol === t.symbol ? 'gradient-primary text-primary-foreground scale-105' : 'bg-secondary/50 text-muted-foreground hover:bg-secondary/80'
-              }`}
-            >
-              <TokenIcon symbol={t.symbol} color={t.color} size="sm" />
-              {t.symbol}
-            </button>
-          ))}
+        <div className="glass-card rounded-2xl p-4 mb-4">
+          <p className="text-sm text-muted-foreground">Network: <span className="text-foreground font-medium">{network?.name}</span></p>
         </div>
 
-        {/* QR Code */}
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="glass-card gradient-border rounded-3xl p-6 flex flex-col items-center mb-6">
-          <p className="text-sm text-muted-foreground mb-4">Scan to send <span className="text-foreground font-medium">{selectedToken.symbol}</span> on <span className="text-foreground font-medium">{selectedToken.chain}</span></p>
+          <p className="text-sm text-muted-foreground mb-4">Send <span className="text-foreground font-medium">{network?.symbol}</span> to this address</p>
           <div className="rounded-2xl bg-foreground p-4 mb-4 shadow-2xl">
-            <QRCodeSVG value={MOCK_WALLET_ADDRESS} size={180} bgColor="hsl(220, 20%, 95%)" fgColor="hsl(230, 25%, 7%)" />
+            <QRCodeSVG value={address || ''} size={180} bgColor="hsl(220, 20%, 95%)" fgColor="hsl(230, 25%, 7%)" />
           </div>
           <div className="w-full glass-card rounded-xl p-3 flex items-center gap-2">
-            <p className="flex-1 truncate text-xs font-mono text-muted-foreground">{MOCK_WALLET_ADDRESS}</p>
+            <p className="flex-1 truncate text-xs font-mono text-muted-foreground">{address}</p>
             <button onClick={handleCopy} className="shrink-0 flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 hover:bg-primary/20 transition-colors">
               {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4 text-primary" />}
             </button>

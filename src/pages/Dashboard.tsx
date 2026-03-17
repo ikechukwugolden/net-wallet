@@ -1,22 +1,40 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { TOKENS, TOTAL_PORTFOLIO_VALUE, PORTFOLIO_CHANGE_24H, NETWORKS, MOCK_WALLET_ADDRESS } from "@/data/mock";
-import { ArrowUpRight, ArrowDownLeft, CreditCard, ArrowLeftRight, ChevronDown, Bell, Copy, Check } from "lucide-react";
+import { ArrowUpRight, ArrowDownLeft, CreditCard, ArrowLeftRight, Bell, Copy, Check, RefreshCw } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import TokenIcon from "@/components/TokenIcon";
 import BottomNav from "@/components/BottomNav";
+import UnlockScreen from "@/components/UnlockScreen";
 import { toast } from "sonner";
+import { useWallet } from "@/contexts/WalletContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { SUPPORTED_NETWORKS } from "@/lib/networks";
+import { hasStoredWallet } from "@/lib/wallet";
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const [network, setNetwork] = useState('all');
+  const { wallet, address, isLocked, balances, selectedNetwork, setSelectedNetwork, refreshBalances, isLoading } = useWallet();
+  const { user } = useAuth();
   const [copied, setCopied] = useState(false);
-  const isPositive = PORTFOLIO_CHANGE_24H >= 0;
 
-  const filteredTokens = network === 'all'
-    ? TOKENS
-    : TOKENS.filter(t => t.chain.toLowerCase().includes(network));
+  // Show unlock screen if wallet is locked
+  if (isLocked && hasStoredWallet()) {
+    return <UnlockScreen />;
+  }
+
+  const currentNetwork = SUPPORTED_NETWORKS.find(n => n.id === selectedNetwork);
+  const currentBalance = balances[selectedNetwork] || '0';
+  const balanceNum = parseFloat(currentBalance);
+  const shortAddress = address ? `${address.slice(0, 6)}...${address.slice(-4)}` : '';
+
+  const handleCopyAddress = () => {
+    if (!address) return;
+    navigator.clipboard.writeText(address);
+    setCopied(true);
+    toast.success("Address copied!");
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const quickActions = [
     { icon: ArrowUpRight, label: 'Send', path: '/send', gradient: 'from-primary/20 to-primary/5', iconColor: 'text-primary' },
@@ -25,90 +43,52 @@ const Dashboard = () => {
     { icon: ArrowLeftRight, label: 'Swap', path: '/swap', gradient: 'from-warning/20 to-warning/5', iconColor: 'text-warning' },
   ];
 
-  const shortAddress = `${MOCK_WALLET_ADDRESS.slice(0, 6)}...${MOCK_WALLET_ADDRESS.slice(-4)}`;
-
-  const handleCopyAddress = () => {
-    navigator.clipboard.writeText(MOCK_WALLET_ADDRESS);
-    setCopied(true);
-    toast.success("Address copied!");
-    setTimeout(() => setCopied(false), 2000);
-  };
-
   return (
     <div className="min-h-screen bg-background pb-24">
-      {/* Animated background */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <motion.div
-          animate={{ opacity: [0.08, 0.15, 0.08] }}
-          transition={{ duration: 4, repeat: Infinity }}
-          className="absolute -top-40 right-0 h-[400px] w-[400px] rounded-full bg-primary/20 blur-[150px]"
-        />
-        <motion.div
-          animate={{ opacity: [0.05, 0.12, 0.05] }}
-          transition={{ duration: 5, repeat: Infinity, delay: 1.5 }}
-          className="absolute top-1/3 -left-40 h-[300px] w-[300px] rounded-full bg-accent/15 blur-[120px]"
-        />
+        <motion.div animate={{ opacity: [0.08, 0.15, 0.08] }} transition={{ duration: 4, repeat: Infinity }} className="absolute -top-40 right-0 h-[400px] w-[400px] rounded-full bg-primary/20 blur-[150px]" />
+        <motion.div animate={{ opacity: [0.05, 0.12, 0.05] }} transition={{ duration: 5, repeat: Infinity, delay: 1.5 }} className="absolute top-1/3 -left-40 h-[300px] w-[300px] rounded-full bg-accent/15 blur-[120px]" />
       </div>
 
-      {/* Header */}
       <div className="relative z-10 px-6 pt-6 pb-2 flex items-center justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">Good morning 👋</p>
+          <p className="text-sm text-muted-foreground">Welcome 👋</p>
           <h1 className="font-display text-lg font-semibold text-foreground">My Wallet</h1>
         </div>
         <div className="flex items-center gap-2">
-          <Select value={network} onValueChange={setNetwork}>
+          <Select value={selectedNetwork} onValueChange={setSelectedNetwork}>
             <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-border bg-secondary/50 px-3 text-xs text-foreground">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-card border-border">
-              <SelectItem value="all">All Chains</SelectItem>
-              {NETWORKS.map(n => (
+              {SUPPORTED_NETWORKS.map(n => (
                 <SelectItem key={n.id} value={n.id}>{n.name}</SelectItem>
               ))}
             </SelectContent>
           </Select>
-          <button className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary/50 hover:bg-secondary/80 transition-colors">
-            <Bell className="h-4 w-4 text-muted-foreground" />
+          <button onClick={() => refreshBalances()} className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary/50 hover:bg-secondary/80 transition-colors">
+            <RefreshCw className={`h-4 w-4 text-muted-foreground ${isLoading ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>
 
-      {/* Portfolio Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="relative z-10 mx-6 mt-4 overflow-hidden rounded-3xl"
-      >
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative z-10 mx-6 mt-4 overflow-hidden rounded-3xl">
         <div className="glass-card gradient-border rounded-3xl p-6 relative overflow-hidden">
-          {/* Subtle inner glow */}
           <div className="absolute top-0 right-0 w-40 h-40 rounded-full bg-primary/10 blur-[60px] pointer-events-none" />
 
-          {/* Wallet Address */}
-          <button
-            onClick={handleCopyAddress}
-            className="flex items-center gap-2 rounded-full bg-secondary/50 px-3 py-1 mb-4 w-fit hover:bg-secondary/80 transition-colors"
-          >
+          <button onClick={handleCopyAddress} className="flex items-center gap-2 rounded-full bg-secondary/50 px-3 py-1 mb-4 w-fit hover:bg-secondary/80 transition-colors">
             <span className="text-xs font-mono text-muted-foreground">{shortAddress}</span>
             {copied ? <Check className="h-3 w-3 text-success" /> : <Copy className="h-3 w-3 text-muted-foreground" />}
           </button>
 
-          <p className="text-sm text-muted-foreground mb-1">Total Balance</p>
-          <motion.h2
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.2 }}
-            className="font-display text-4xl font-bold text-foreground mb-2"
-          >
-            ${TOTAL_PORTFOLIO_VALUE.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          <p className="text-sm text-muted-foreground mb-1">{currentNetwork?.symbol} Balance</p>
+          <motion.h2 initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }} className="font-display text-4xl font-bold text-foreground mb-2">
+            {balanceNum.toFixed(6)} {currentNetwork?.symbol}
           </motion.h2>
-          <div className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${isPositive ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'}`}>
-            {isPositive ? '↑' : '↓'} {isPositive ? '+' : ''}{PORTFOLIO_CHANGE_24H.toFixed(2)}% (24h)
-          </div>
+          {isLoading && <p className="text-xs text-muted-foreground animate-pulse">Fetching balance...</p>}
         </div>
       </motion.div>
 
-      {/* Quick Actions */}
       <div className="relative z-10 mx-6 mt-6 grid grid-cols-4 gap-3">
         {quickActions.map((action, i) => (
           <motion.button
@@ -129,34 +109,29 @@ const Dashboard = () => {
         ))}
       </div>
 
-      {/* Token List */}
       <div className="relative z-10 mx-6 mt-8">
-        <h3 className="mb-4 font-display text-sm font-semibold text-muted-foreground uppercase tracking-wider">Assets</h3>
+        <h3 className="mb-4 font-display text-sm font-semibold text-muted-foreground uppercase tracking-wider">Assets on {currentNetwork?.name}</h3>
         <div className="space-y-2">
-          {filteredTokens.map((token, i) => (
+          {currentNetwork?.tokens.map((token, i) => (
             <motion.div
               key={token.symbol}
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2 + i * 0.04 }}
-              whileHover={{ scale: 1.01, x: 4 }}
-              className="glass-card flex items-center justify-between rounded-2xl p-4 cursor-pointer hover:bg-secondary/20 transition-all duration-200"
+              className="glass-card flex items-center justify-between rounded-2xl p-4"
             >
               <div className="flex items-center gap-3">
-                <TokenIcon symbol={token.symbol} color={token.color} animate />
+                <TokenIcon symbol={token.symbol} color="217 91% 60%" animate />
                 <div>
                   <p className="font-semibold text-foreground">{token.name}</p>
-                  <p className="text-xs text-muted-foreground">{token.chain}</p>
+                  <p className="text-xs text-muted-foreground">{token.symbol}</p>
                 </div>
               </div>
               <div className="text-right">
-                <p className="font-semibold text-foreground">${token.usdValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
-                <div className="flex items-center justify-end gap-1">
-                  <p className="text-xs text-muted-foreground">{token.balance} {token.symbol}</p>
-                  <span className={`text-[10px] font-medium ${token.change24h >= 0 ? 'text-success' : 'text-destructive'}`}>
-                    {token.change24h >= 0 ? '+' : ''}{token.change24h.toFixed(1)}%
-                  </span>
-                </div>
+                <p className="font-semibold text-foreground">
+                  {token.address ? '—' : `${balanceNum.toFixed(6)}`}
+                </p>
+                <p className="text-xs text-muted-foreground">{token.symbol}</p>
               </div>
             </motion.div>
           ))}

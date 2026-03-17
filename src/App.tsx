@@ -3,9 +3,15 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { WalletProvider } from "@/contexts/WalletContext";
+import ProtectedRoute from "@/components/ProtectedRoute";
 import Welcome from "./pages/Welcome";
 import Signup from "./pages/Signup";
+import Login from "./pages/Login";
 import SeedPhrase from "./pages/SeedPhrase";
+import SetPassword from "./pages/SetPassword";
+import ImportWallet from "./pages/ImportWallet";
 import Dashboard from "./pages/Dashboard";
 import Buy from "./pages/Buy";
 import Send from "./pages/Send";
@@ -13,31 +19,46 @@ import Receive from "./pages/Receive";
 import Swap from "./pages/Swap";
 import History from "./pages/History";
 import Settings from "./pages/Settings";
+import Earnings from "./pages/Earnings";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
+import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Welcome />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/seed-phrase" element={<SeedPhrase />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/buy" element={<Buy />} />
-          <Route path="/send" element={<Send />} />
-          <Route path="/receive" element={<Receive />} />
-          <Route path="/swap" element={<Swap />} />
-          <Route path="/history" element={<History />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+    <AuthProvider>
+      <WalletProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<Welcome />} />
+              <Route path="/signup" element={<Signup />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/seed-phrase" element={<SeedPhrase />} />
+              <Route path="/set-password" element={<SetPassword />} />
+              <Route path="/import-wallet" element={<ImportWallet />} />
+              <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+              <Route path="/buy" element={<ProtectedRoute><Buy /></ProtectedRoute>} />
+              <Route path="/send" element={<ProtectedRoute><Send /></ProtectedRoute>} />
+              <Route path="/receive" element={<ProtectedRoute><Receive /></ProtectedRoute>} />
+              <Route path="/swap" element={<ProtectedRoute><Swap /></ProtectedRoute>} />
+              <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
+              <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+              <Route path="/earnings" element={<ProtectedRoute><Earnings /></ProtectedRoute>} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="/about" element={<About />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </TooltipProvider>
+      </WalletProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 

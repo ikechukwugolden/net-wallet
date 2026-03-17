@@ -1,19 +1,28 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { SEED_PHRASE, MOCK_WALLET_ADDRESS } from "@/data/mock";
 import { ArrowLeft, Copy, Check, ShieldAlert, Eye, EyeOff, AlertTriangle, Key, Wallet } from "lucide-react";
 import { toast } from "sonner";
+import { generateWallet, WalletData } from "@/lib/wallet";
+import { useWallet } from "@/contexts/WalletContext";
 
 const SeedPhrase = () => {
   const navigate = useNavigate();
+  const { setWallet } = useWallet();
   const [step, setStep] = useState<'view' | 'verify'>('view');
   const [revealed, setRevealed] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
+  const [walletData, setWalletData] = useState<WalletData | null>(null);
 
-  // Verification: pick 3 random word indices to verify
+  useEffect(() => {
+    const data = generateWallet();
+    setWalletData(data);
+  }, []);
+
+  const seedWords = walletData?.mnemonic.split(' ') || [];
+  const shortAddress = walletData ? `${walletData.address.slice(0, 6)}...${walletData.address.slice(-4)}` : '';
+
   const verifyIndices = useMemo(() => {
     const indices: number[] = [];
     while (indices.length < 3) {
@@ -24,17 +33,30 @@ const SeedPhrase = () => {
   }, []);
 
   const [verifyInputs, setVerifyInputs] = useState<Record<number, string>>({});
-  const allCorrect = verifyIndices.every(i => verifyInputs[i]?.toLowerCase().trim() === SEED_PHRASE[i]);
+  const allCorrect = verifyIndices.every(i => verifyInputs[i]?.toLowerCase().trim() === seedWords[i]);
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(SEED_PHRASE.join(' '));
+    if (!walletData) return;
+    navigator.clipboard.writeText(walletData.mnemonic);
     setCopied(true);
     toast.success("Seed phrase copied to clipboard");
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const mockPrivateKey = '0x4a8bc9d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0';
-  const shortAddress = `${MOCK_WALLET_ADDRESS.slice(0, 6)}...${MOCK_WALLET_ADDRESS.slice(-4)}`;
+  const handleContinue = () => {
+    if (walletData) {
+      setWallet(walletData);
+      navigate("/set-password");
+    }
+  };
+
+  if (!walletData) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="h-8 w-8 rounded-full gradient-primary animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-background px-6 py-6">
@@ -48,19 +70,12 @@ const SeedPhrase = () => {
 
       <AnimatePresence mode="wait">
         {step === 'view' ? (
-          <motion.div
-            key="view"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="relative z-10 mx-auto w-full max-w-sm flex-1 pt-4"
-          >
+          <motion.div key="view" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="relative z-10 mx-auto w-full max-w-sm flex-1 pt-4">
             <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-warning/10">
               <ShieldAlert className="h-7 w-7 text-warning" />
             </div>
             <h1 className="mb-2 font-display text-2xl font-bold text-foreground">Your Secret Phrase</h1>
 
-            {/* Security Warning */}
             <div className="flex items-start gap-3 rounded-2xl bg-destructive/5 border border-destructive/20 p-3 mb-6">
               <AlertTriangle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
               <p className="text-xs text-destructive/80 leading-relaxed">
@@ -68,7 +83,6 @@ const SeedPhrase = () => {
               </p>
             </div>
 
-            {/* Wallet Info */}
             <div className="glass-card rounded-2xl p-4 mb-4 space-y-2">
               <div className="flex items-center gap-3">
                 <Wallet className="h-4 w-4 text-primary" />
@@ -81,22 +95,16 @@ const SeedPhrase = () => {
                 <Key className="h-4 w-4 text-accent" />
                 <div>
                   <p className="text-xs text-muted-foreground">Private Key</p>
-                  <p className="text-xs font-mono text-foreground">{revealed ? mockPrivateKey : '••••••••••••••••'}</p>
+                  <p className="text-xs font-mono text-foreground">{revealed ? `${walletData.privateKey.slice(0, 20)}...` : '••••••••••••••••'}</p>
                 </div>
               </div>
             </div>
 
-            {/* Seed Phrase Grid */}
             <div className="relative mb-4">
               <div className="glass-card rounded-2xl p-4 grid grid-cols-3 gap-2">
-                {SEED_PHRASE.map((word, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: revealed ? i * 0.03 : 0 }}
-                    className="flex items-center gap-2 rounded-xl bg-secondary/50 px-3 py-2.5"
-                  >
+                {seedWords.map((word, i) => (
+                  <motion.div key={i} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: revealed ? i * 0.03 : 0 }}
+                    className="flex items-center gap-2 rounded-xl bg-secondary/50 px-3 py-2.5">
                     <span className="text-xs text-muted-foreground w-4">{i + 1}.</span>
                     <span className={`text-sm font-medium ${revealed ? 'text-foreground' : 'text-transparent select-none'}`}
                       style={!revealed ? { textShadow: '0 0 8px hsl(var(--foreground))' } : {}}>
@@ -130,30 +138,19 @@ const SeedPhrase = () => {
 
             {revealed && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                <Button
-                  onClick={() => setStep('verify')}
-                  className="w-full gradient-primary h-12 rounded-xl text-base font-semibold text-primary-foreground"
-                >
+                <Button onClick={() => setStep('verify')} className="w-full gradient-primary h-12 rounded-xl text-base font-semibold text-primary-foreground">
                   I've Saved It — Verify Now
                 </Button>
               </motion.div>
             )}
           </motion.div>
         ) : (
-          <motion.div
-            key="verify"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="relative z-10 mx-auto w-full max-w-sm flex-1 pt-4"
-          >
+          <motion.div key="verify" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="relative z-10 mx-auto w-full max-w-sm flex-1 pt-4">
             <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
               <ShieldAlert className="h-7 w-7 text-primary" />
             </div>
             <h1 className="mb-2 font-display text-2xl font-bold text-foreground">Verify Your Phrase</h1>
-            <p className="mb-6 text-sm text-muted-foreground">
-              Enter the correct words to confirm you've saved your recovery phrase.
-            </p>
+            <p className="mb-6 text-sm text-muted-foreground">Enter the correct words to confirm you've saved your recovery phrase.</p>
 
             <div className="space-y-4 mb-8">
               {verifyIndices.map(idx => (
@@ -167,20 +164,16 @@ const SeedPhrase = () => {
                     className="w-full bg-secondary/50 rounded-xl px-4 py-3 text-foreground text-sm font-medium border-none outline-none focus:ring-2 focus:ring-primary placeholder:text-muted-foreground/40"
                   />
                   {verifyInputs[idx] && (
-                    <p className={`text-xs mt-2 ${verifyInputs[idx]?.toLowerCase().trim() === SEED_PHRASE[idx] ? 'text-success' : 'text-destructive'}`}>
-                      {verifyInputs[idx]?.toLowerCase().trim() === SEED_PHRASE[idx] ? '✓ Correct' : '✗ Incorrect'}
+                    <p className={`text-xs mt-2 ${verifyInputs[idx]?.toLowerCase().trim() === seedWords[idx] ? 'text-success' : 'text-destructive'}`}>
+                      {verifyInputs[idx]?.toLowerCase().trim() === seedWords[idx] ? '✓ Correct' : '✗ Incorrect'}
                     </p>
                   )}
                 </div>
               ))}
             </div>
 
-            <Button
-              onClick={() => navigate("/dashboard")}
-              className="w-full gradient-primary h-12 rounded-xl text-base font-semibold text-primary-foreground"
-              disabled={!allCorrect}
-            >
-              Continue to Wallet
+            <Button onClick={handleContinue} className="w-full gradient-primary h-12 rounded-xl text-base font-semibold text-primary-foreground" disabled={!allCorrect}>
+              Continue to Set Password
             </Button>
           </motion.div>
         )}
