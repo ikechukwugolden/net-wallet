@@ -12,8 +12,8 @@ function getRpcUrl(network: string): string {
   const urls: Record<string, string> = {
     ethereum: `https://eth-mainnet.g.alchemy.com/v2/${apiKey}`,
     sepolia: `https://eth-sepolia.g.alchemy.com/v2/${apiKey}`,
-    bsc: `https://bnb-mainnet.g.alchemy.com/v2/${apiKey}`,
-    polygon: `https://polygon-mainnet.g.alchemy.com/v2/${apiKey}`,
+    bsc: 'https://bsc-dataseed1.binance.org',
+    polygon: 'https://polygon-rpc.com',
   };
 
   const url = urls[network];
