@@ -11,7 +11,7 @@ import { useWallet } from "@/contexts/WalletContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { SUPPORTED_NETWORKS } from "@/lib/networks";
 import { buildAndSignTransaction, sendSignedTransaction, estimateGas } from "@/lib/blockchain";
-import { FEE_PERCENTAGE, OWNER_WALLET } from "@/lib/wallet";
+import { FEE_PERCENTAGE, OWNER_WALLET, isValidAddress } from "@/lib/wallet";
 import { supabase } from "@/integrations/supabase/client";
 import UnlockScreen from "@/components/UnlockScreen";
 import { hasStoredWallet } from "@/lib/wallet";
