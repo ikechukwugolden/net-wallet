@@ -31,8 +31,18 @@ const Send = () => {
   const network = SUPPORTED_NETWORKS.find(n => n.id === selectedNetwork);
   const currentBalance = parseFloat(balances[selectedNetwork] || '0');
 
+  const addressError = toAddress && !isValidAddress(toAddress) ? 'Invalid wallet address' : '';
+
   const handleReview = async () => {
     if (!address) return;
+    if (!isValidAddress(toAddress)) {
+      toast.error('Please enter a valid wallet address');
+      return;
+    }
+    if (parseFloat(amount) > currentBalance) {
+      toast.error('Insufficient balance');
+      return;
+    }
     try {
       const gas = await estimateGas(selectedNetwork, address, toAddress);
       setGasEstimate(`~${parseFloat(gas.gasCostEth).toFixed(6)} ${network?.symbol}`);
