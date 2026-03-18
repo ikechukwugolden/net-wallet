@@ -6,7 +6,6 @@ export interface NetworkConfig {
   explorerUrl: string;
   isTestnet: boolean;
   decimals: number;
-  // Tokens available on this network
   tokens: { symbol: string; name: string; address?: string; decimals: number }[];
 }
 
@@ -23,6 +22,18 @@ export const SUPPORTED_NETWORKS: NetworkConfig[] = [
       { symbol: 'ETH', name: 'Ethereum', decimals: 18 },
       { symbol: 'USDT', name: 'Tether', address: '0xdAC17F958D2ee523a2206206994597C13D831ec7', decimals: 6 },
       { symbol: 'USDC', name: 'USD Coin', address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', decimals: 6 },
+    ],
+  },
+  {
+    id: 'sepolia',
+    name: 'Sepolia Testnet',
+    symbol: 'SepoliaETH',
+    chainId: 11155111,
+    explorerUrl: 'https://sepolia.etherscan.io',
+    isTestnet: true,
+    decimals: 18,
+    tokens: [
+      { symbol: 'SepoliaETH', name: 'Sepolia ETH', decimals: 18 },
     ],
   },
   {

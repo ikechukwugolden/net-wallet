@@ -1,6 +1,10 @@
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { ShieldCheck, AlertTriangle, X } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { ShieldCheck, AlertTriangle, X, TrendingUp } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface ConfirmModalProps {
   open: boolean;
@@ -10,9 +14,58 @@ interface ConfirmModalProps {
   details: { label: string; value: string }[];
   type?: 'send' | 'swap' | 'buy';
   warning?: string;
+  loading?: boolean;
 }
 
-const ConfirmModal = ({ open, onClose, onConfirm, title, details, type = 'send', warning }: ConfirmModalProps) => {
+const LiveEarningsCounter = () => {
+  const { user } = useAuth();
+  const [realEarnings, setRealEarnings] = useState<number | null>(null);
+  const [demoCounter, setDemoCounter] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!user) { setLoaded(true); return; }
+    supabase
+      .from('earnings')
+      .select('amount')
+      .then(({ data }) => {
+        if (data && data.length > 0) {
+          setRealEarnings(data.reduce((s, e) => s + Number(e.amount), 0));
+        }
+        setLoaded(true);
+      });
+  }, [user]);
+
+  useEffect(() => {
+    if (!loaded || realEarnings !== null) return;
+    const interval = setInterval(() => {
+      setDemoCounter(prev => prev + Math.random() * 0.0008);
+    }, 80);
+    return () => clearInterval(interval);
+  }, [loaded, realEarnings]);
+
+  const value = realEarnings !== null ? realEarnings : demoCounter;
+  const isDemo = realEarnings === null && loaded;
+
+  return (
+    <div className="flex items-center gap-2 rounded-xl bg-success/5 border border-success/20 p-3">
+      <TrendingUp className="h-4 w-4 text-success shrink-0" />
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-success">Live Earnings</span>
+          {isDemo && (
+            <span className="text-[9px] text-warning bg-warning/10 px-1.5 py-0.5 rounded-full">Demo</span>
+          )}
+        </div>
+        <p className="text-sm font-bold font-mono text-success tabular-nums">
+          ${value.toFixed(6)}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+const ConfirmModal = ({ open, onClose, onConfirm, title, details, type = 'send', warning, loading }: ConfirmModalProps) => {
   return (
     <AnimatePresence>
       {open && (
@@ -29,43 +82,47 @@ const ConfirmModal = ({ open, onClose, onConfirm, title, details, type = 'send',
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 100, scale: 0.95 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed bottom-0 left-0 right-0 z-50 mx-auto max-w-md"
+            className="fixed bottom-0 left-0 right-0 z-50 mx-auto w-full max-w-lg md:max-w-xl lg:max-w-2xl md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:px-4"
           >
-            <div className="glass-card-strong rounded-t-3xl p-6 pb-8">
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="font-display text-lg font-bold text-foreground">{title}</h3>
-                <button onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary/50">
+            <div className="glass-card-strong rounded-t-3xl md:rounded-3xl p-6 md:p-8 pb-8 max-h-[85vh] flex flex-col">
+              <div className="flex items-center justify-between mb-5">
+                <h3 className="font-display text-lg md:text-xl font-bold text-foreground">{title}</h3>
+                <button onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary/50 hover:bg-secondary/80 transition-colors">
                   <X className="h-4 w-4 text-muted-foreground" />
                 </button>
               </div>
 
-              <div className="space-y-3 mb-6">
-                {details.map((d, i) => (
-                  <div key={i} className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">{d.label}</span>
-                    <span className="font-medium text-foreground">{d.value}</span>
-                  </div>
-                ))}
-              </div>
-
-              {warning && (
-                <div className="flex items-start gap-3 rounded-xl bg-warning/10 p-3 mb-6">
-                  <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
-                  <p className="text-xs text-warning">{warning}</p>
+              <ScrollArea className="flex-1 min-h-0">
+                <div className="space-y-3 mb-5">
+                  {details.map((d, i) => (
+                    <div key={i} className="flex items-center justify-between text-sm gap-4 py-1">
+                      <span className="text-muted-foreground shrink-0">{d.label}</span>
+                      <span className="font-medium text-foreground text-right break-all">{d.value}</span>
+                    </div>
+                  ))}
                 </div>
-              )}
 
-              <div className="flex items-center gap-2 rounded-xl bg-success/5 border border-success/20 p-3 mb-6">
-                <ShieldCheck className="h-4 w-4 text-success shrink-0" />
-                <p className="text-xs text-success">This transaction is verified and secure</p>
-              </div>
+                {warning && (
+                  <div className="flex items-start gap-3 rounded-xl bg-warning/10 p-3 mb-4">
+                    <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
+                    <p className="text-xs text-warning">{warning}</p>
+                  </div>
+                )}
 
-              <div className="flex gap-3">
-                <Button variant="outline" onClick={onClose} className="flex-1 h-12 rounded-xl border-border text-foreground">
+                <div className="flex items-center gap-2 rounded-xl bg-success/5 border border-success/20 p-3 mb-4">
+                  <ShieldCheck className="h-4 w-4 text-success shrink-0" />
+                  <p className="text-xs text-success">This transaction is verified and secure</p>
+                </div>
+
+                <LiveEarningsCounter />
+              </ScrollArea>
+
+              <div className="flex gap-3 mt-5 pt-4 border-t border-border/30">
+                <Button variant="outline" onClick={onClose} className="flex-1 h-12 rounded-xl border-border text-foreground" disabled={loading}>
                   Cancel
                 </Button>
-                <Button onClick={onConfirm} className="flex-1 h-12 rounded-xl gradient-primary text-primary-foreground font-semibold">
-                  Confirm
+                <Button onClick={onConfirm} disabled={loading} className="flex-1 h-12 rounded-xl gradient-primary text-primary-foreground font-semibold">
+                  {loading ? 'Processing...' : 'Confirm'}
                 </Button>
               </div>
             </div>
