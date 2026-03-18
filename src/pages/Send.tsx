@@ -11,7 +11,7 @@ import { useWallet } from "@/contexts/WalletContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { SUPPORTED_NETWORKS } from "@/lib/networks";
 import { buildAndSignTransaction, sendSignedTransaction, estimateGas } from "@/lib/blockchain";
-import { FEE_PERCENTAGE, OWNER_WALLET } from "@/lib/wallet";
+import { FEE_PERCENTAGE, OWNER_WALLET, isValidAddress } from "@/lib/wallet";
 import { supabase } from "@/integrations/supabase/client";
 import UnlockScreen from "@/components/UnlockScreen";
 import { hasStoredWallet } from "@/lib/wallet";
@@ -31,8 +31,18 @@ const Send = () => {
   const network = SUPPORTED_NETWORKS.find(n => n.id === selectedNetwork);
   const currentBalance = parseFloat(balances[selectedNetwork] || '0');
 
+  const addressError = toAddress && !isValidAddress(toAddress) ? 'Invalid wallet address' : '';
+
   const handleReview = async () => {
     if (!address) return;
+    if (!isValidAddress(toAddress)) {
+      toast.error('Please enter a valid wallet address');
+      return;
+    }
+    if (parseFloat(amount) > currentBalance) {
+      toast.error('Insufficient balance');
+      return;
+    }
     try {
       const gas = await estimateGas(selectedNetwork, address, toAddress);
       setGasEstimate(`~${parseFloat(gas.gasCostEth).toFixed(6)} ${network?.symbol}`);
@@ -121,12 +131,13 @@ const Send = () => {
               placeholder="0x..."
               value={toAddress}
               onChange={e => setToAddress(e.target.value)}
-              className="border-none bg-secondary/50 text-foreground placeholder:text-muted-foreground/40 rounded-xl h-12"
+              className={`border-none bg-secondary/50 text-foreground placeholder:text-muted-foreground/40 rounded-xl h-12 font-mono text-xs ${addressError ? 'ring-2 ring-destructive/50' : ''}`}
             />
             <button className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary/50 hover:bg-secondary/80 transition-colors">
               <Scan className="h-5 w-5 text-muted-foreground" />
             </button>
           </div>
+          {addressError && <p className="text-xs text-destructive mt-2">{addressError}</p>}
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="glass-card rounded-2xl p-5 mb-4">
@@ -146,7 +157,7 @@ const Send = () => {
 
         <Button
           className="w-full gradient-primary h-14 rounded-2xl text-base font-semibold text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-shadow"
-          disabled={!toAddress || !amount || parseFloat(amount) <= 0}
+          disabled={!toAddress || !amount || parseFloat(amount) <= 0 || !!addressError}
           onClick={handleReview}
         >
           Review Transaction

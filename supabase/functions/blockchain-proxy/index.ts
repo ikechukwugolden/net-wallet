@@ -2,16 +2,16 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
-// Alchemy RPC URLs per network
 function getRpcUrl(network: string): string {
   const apiKey = Deno.env.get('ALCHEMY_API_KEY');
   if (!apiKey) throw new Error('ALCHEMY_API_KEY not configured');
 
   const urls: Record<string, string> = {
     ethereum: `https://eth-mainnet.g.alchemy.com/v2/${apiKey}`,
+    sepolia: `https://eth-sepolia.g.alchemy.com/v2/${apiKey}`,
     bsc: `https://bnb-mainnet.g.alchemy.com/v2/${apiKey}`,
     polygon: `https://polygon-mainnet.g.alchemy.com/v2/${apiKey}`,
   };
@@ -29,11 +29,10 @@ async function rpcCall(network: string, method: string, params: unknown[]) {
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
   });
   const data = await res.json();
-  if (data.error) throw new Error(data.error.message);
+  if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
   return data.result;
 }
 
-// ERC-20 balanceOf(address) selector
 const BALANCE_OF_SELECTOR = '0x70a08231';
 
 serve(async (req) => {
@@ -44,16 +43,21 @@ serve(async (req) => {
   try {
     const { action, network, address, tokenAddress, signedTx, to, data, from } = await req.json();
 
+    if (!action) throw new Error('Missing action parameter');
+    if (!network) throw new Error('Missing network parameter');
+
     let result: unknown;
 
     switch (action) {
       case 'getBalance': {
+        if (!address) throw new Error('Missing address parameter');
         const balance = await rpcCall(network, 'eth_getBalance', [address, 'latest']);
         result = { balance };
         break;
       }
 
       case 'getTokenBalance': {
+        if (!address || !tokenAddress) throw new Error('Missing address or tokenAddress');
         const paddedAddress = '0x' + address.slice(2).padStart(64, '0');
         const callData = BALANCE_OF_SELECTOR + paddedAddress.slice(2);
         const balance = await rpcCall(network, 'eth_call', [
@@ -65,6 +69,7 @@ serve(async (req) => {
       }
 
       case 'estimateGas': {
+        if (!from || !to) throw new Error('Missing from or to address');
         const gas = await rpcCall(network, 'eth_estimateGas', [{ from, to, data: data || '0x' }]);
         const gasPrice = await rpcCall(network, 'eth_gasPrice', []);
         result = { gas, gasPrice };
@@ -72,12 +77,14 @@ serve(async (req) => {
       }
 
       case 'sendTransaction': {
+        if (!signedTx) throw new Error('Missing signedTx');
         const txHash = await rpcCall(network, 'eth_sendRawTransaction', [signedTx]);
         result = { txHash };
         break;
       }
 
       case 'getTransactionCount': {
+        if (!address) throw new Error('Missing address');
         const nonce = await rpcCall(network, 'eth_getTransactionCount', [address, 'latest']);
         result = { nonce };
         break;

@@ -1,1 +1,7 @@
 project_id = "rqkttxsnunefqfqgrlpi"
+
+[functions.blockchain-proxy]
+verify_jwt = false
+
+[functions.nexwallet-assistant]
+verify_jwt = false

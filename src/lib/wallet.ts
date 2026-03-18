@@ -34,6 +34,12 @@ export function importWalletFromPrivateKey(privateKey: string): Omit<WalletData,
   };
 }
 
+// ===== ADDRESS VALIDATION =====
+
+export function isValidAddress(address: string): boolean {
+  return ethers.isAddress(address);
+}
+
 // ===== ENCRYPTION (AES-GCM via Web Crypto API) =====
 
 async function deriveKey(password: string, salt: Uint8Array): Promise<CryptoKey> {
@@ -55,7 +61,6 @@ export async function encryptData(data: string, password: string): Promise<strin
   const key = await deriveKey(password, salt);
   const enc = new TextEncoder();
   const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(data));
-  // Combine salt + iv + ciphertext as base64
   const combined = new Uint8Array(salt.length + iv.length + new Uint8Array(encrypted).length);
   combined.set(salt, 0);
   combined.set(iv, salt.length);
