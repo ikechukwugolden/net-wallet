@@ -12,6 +12,13 @@ function getRpcUrl(network: string): string {
   const urls: Record<string, string> = {
     ethereum: `https://eth-mainnet.g.alchemy.com/v2/${apiKey}`,
     sepolia: `https://eth-sepolia.g.alchemy.com/v2/${apiKey}`,
+    arbitrum: `https://arb-mainnet.g.alchemy.com/v2/${apiKey}`,
+    arbitrum_sepolia: `https://arb-sepolia.g.alchemy.com/v2/${apiKey}`,
+    optimism: `https://opt-mainnet.g.alchemy.com/v2/${apiKey}`,
+    zksync_sepolia: `https://zksync-sepolia.g.alchemy.com/v2/${apiKey}`,
+    worldchain: `https://worldchain-mainnet.g.alchemy.com/v2/${apiKey}`,
+    shape: `https://shape-mainnet.g.alchemy.com/v2/${apiKey}`,
+    shape_sepolia: `https://shape-sepolia.g.alchemy.com/v2/${apiKey}`,
     bsc: 'https://bsc-dataseed1.binance.org',
     polygon: 'https://polygon-rpc.com',
   };
@@ -28,7 +35,15 @@ async function rpcCall(network: string, method: string, params: unknown[]) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
   });
-  const data = await res.json();
+  
+  const text = await res.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(`RPC returned non-JSON response for ${network}: ${text.slice(0, 100)}`);
+  }
+  
   if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
   return data.result;
 }

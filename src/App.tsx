@@ -20,6 +20,9 @@ import Swap from "./pages/Swap";
 import History from "./pages/History";
 import Settings from "./pages/Settings";
 import Earnings from "./pages/Earnings";
+import TokenImport from "./pages/TokenImport";
+import CryptoCard from "./pages/CryptoCard";
+import P2P from "./pages/P2P";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import About from "./pages/About";
@@ -51,6 +54,9 @@ const App = () => (
               <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
               <Route path="/earnings" element={<ProtectedRoute><Earnings /></ProtectedRoute>} />
+              <Route path="/token-import" element={<ProtectedRoute><TokenImport /></ProtectedRoute>} />
+              <Route path="/crypto-card" element={<ProtectedRoute><CryptoCard /></ProtectedRoute>} />
+              <Route path="/p2p" element={<ProtectedRoute><P2P /></ProtectedRoute>} />
               <Route path="/privacy" element={<Privacy />} />
               <Route path="/terms" element={<Terms />} />
               <Route path="/about" element={<About />} />
