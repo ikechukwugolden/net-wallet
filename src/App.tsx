@@ -56,6 +56,7 @@ const App = () => (
               <Route path="/about" element={<About />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            <AiAssistant />
           </BrowserRouter>
         </TooltipProvider>
       </WalletProvider>

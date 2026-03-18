@@ -156,7 +156,7 @@ const Send = () => {
 
         <Button
           className="w-full gradient-primary h-14 rounded-2xl text-base font-semibold text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-shadow"
-          disabled={!toAddress || !amount || parseFloat(amount) <= 0}
+          disabled={!toAddress || !amount || parseFloat(amount) <= 0 || !!addressError}
           onClick={handleReview}
         >
           Review Transaction
