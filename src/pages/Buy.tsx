@@ -46,6 +46,51 @@ const Buy = () => {
   const [processing, setProcessing] = useState(false);
   const [showCheckout, setShowCheckout] = useState(false);
 
+  // Verify payment on return
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const verifyRef = params.get('verify') || params.get('reference');
+    if (!verifyRef) return;
+
+    const verify = async () => {
+      try {
+        const { data } = await supabase.functions.invoke('paystack', {
+          body: { action: 'verify', reference: verifyRef },
+        });
+
+        if (data?.status === 'success') {
+          toast.success('Payment successful! Your crypto will be credited shortly.');
+          if (user) {
+            await supabase.from('transactions').insert({
+              user_id: user.id,
+              wallet_address: address || '',
+              type: 'buy',
+              amount: data.data?.amount ? data.data.amount / 100 : 0,
+              token: data.data?.metadata?.crypto_token || 'ETH',
+              network: 'ethereum',
+              status: 'completed',
+              tx_hash: verifyRef,
+              fee_amount: (data.data?.amount || 0) / 100 * FEE_PERCENTAGE,
+            });
+            await supabase.from('earnings').insert({
+              user_id: user.id,
+              amount: (data.data?.amount || 0) / 100 * FEE_PERCENTAGE,
+              token: data.data?.metadata?.crypto_token || 'ETH',
+              source: 'buy_fee',
+              tx_hash: verifyRef,
+            });
+          }
+        } else {
+          toast.error('Payment was not successful');
+        }
+      } catch {
+        toast.error('Unable to verify payment');
+      }
+      window.history.replaceState({}, '', '/buy');
+    };
+    verify();
+  }, []);
+
   if (!isVerified) {
     return <EmailVerificationGate action="buy crypto" />;
   }
