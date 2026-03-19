@@ -153,11 +153,7 @@ const Buy = () => {
     setProcessing(false);
   };
 
-  // Verify payment on return
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const verifyRef = params.get('verify') || params.get('reference');
-    if (!verifyRef) return;
+
 
     const verify = async () => {
       try {
