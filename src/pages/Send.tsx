@@ -28,6 +28,9 @@ const Send = () => {
   const [sending, setSending] = useState(false);
   const [gasEstimate, setGasEstimate] = useState<string>('~$2.00');
 
+  const { isVerified } = useEmailVerified();
+
+  if (!isVerified) return <EmailVerificationGate action="send crypto" />;
   if (isLocked && hasStoredWallet()) return <UnlockScreen />;
 
   const network = SUPPORTED_NETWORKS.find(n => n.id === selectedNetwork);
