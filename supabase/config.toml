@@ -5,3 +5,12 @@ verify_jwt = false
 
 [functions.nexwallet-assistant]
 verify_jwt = false
+
+[functions.paystack]
+verify_jwt = false
+
+[functions.flutterwave-cards]
+verify_jwt = false
+
+[functions.crypto-prices]
+verify_jwt = false

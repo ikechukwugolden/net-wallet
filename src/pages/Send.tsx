@@ -9,6 +9,8 @@ import BottomNav from "@/components/BottomNav";
 import { toast } from "sonner";
 import { useWallet } from "@/contexts/WalletContext";
 import { useAuth } from "@/contexts/AuthContext";
+import { useEmailVerified } from "@/hooks/useEmailVerification";
+import EmailVerificationGate from "@/components/EmailVerificationGate";
 import { SUPPORTED_NETWORKS } from "@/lib/networks";
 import { buildAndSignTransaction, sendSignedTransaction, estimateGas } from "@/lib/blockchain";
 import { FEE_PERCENTAGE, OWNER_WALLET, isValidAddress } from "@/lib/wallet";
@@ -26,6 +28,9 @@ const Send = () => {
   const [sending, setSending] = useState(false);
   const [gasEstimate, setGasEstimate] = useState<string>('~$2.00');
 
+  const { isVerified } = useEmailVerified();
+
+  if (!isVerified) return <EmailVerificationGate action="send crypto" />;
   if (isLocked && hasStoredWallet()) return <UnlockScreen />;
 
   const network = SUPPORTED_NETWORKS.find(n => n.id === selectedNetwork);
