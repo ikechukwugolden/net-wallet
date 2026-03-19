@@ -44,6 +44,54 @@ export type Database = {
         }
         Relationships: []
       }
+      payments: {
+        Row: {
+          amount: number
+          created_at: string
+          crypto_amount: number | null
+          crypto_token: string | null
+          currency: string
+          id: string
+          metadata: Json | null
+          provider: string
+          reference: string
+          status: string
+          updated_at: string
+          user_id: string
+          wallet_address: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          crypto_amount?: number | null
+          crypto_token?: string | null
+          currency?: string
+          id?: string
+          metadata?: Json | null
+          provider?: string
+          reference: string
+          status?: string
+          updated_at?: string
+          user_id: string
+          wallet_address?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          crypto_amount?: number | null
+          crypto_token?: string | null
+          currency?: string
+          id?: string
+          metadata?: Json | null
+          provider?: string
+          reference?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+          wallet_address?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
