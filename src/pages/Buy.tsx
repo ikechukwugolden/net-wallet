@@ -155,50 +155,6 @@ const Buy = () => {
 
 
 
-    const verify = async () => {
-      try {
-        const { data } = await supabase.functions.invoke('paystack', {
-          body: { action: 'verify', reference: verifyRef },
-        });
-
-        if (data?.status === 'success') {
-          toast.success('Payment successful! Your crypto will be credited shortly.');
-
-          // Log transaction
-          if (user) {
-            await supabase.from('transactions').insert({
-              user_id: user.id,
-              wallet_address: address || '',
-              type: 'buy',
-              amount: data.data?.amount ? data.data.amount / 100 : 0,
-              token: data.data?.metadata?.crypto_token || 'ETH',
-              network: 'ethereum',
-              status: 'completed',
-              tx_hash: verifyRef,
-              fee_amount: (data.data?.amount || 0) / 100 * FEE_PERCENTAGE,
-            });
-
-            await supabase.from('earnings').insert({
-              user_id: user.id,
-              amount: (data.data?.amount || 0) / 100 * FEE_PERCENTAGE,
-              token: data.data?.metadata?.crypto_token || 'ETH',
-              source: 'buy_fee',
-              tx_hash: verifyRef,
-            });
-          }
-        } else {
-          toast.error('Payment was not successful');
-        }
-      } catch {
-        toast.error('Unable to verify payment');
-      }
-      // Clean URL
-      window.history.replaceState({}, '', '/buy');
-    };
-
-    verify();
-  }, []);
-
   return (
     <div className="min-h-screen bg-background pb-24">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
