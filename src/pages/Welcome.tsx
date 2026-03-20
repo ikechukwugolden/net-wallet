@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -16,12 +17,20 @@ const itemVariants = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 
 
 const Welcome = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
 
-  // If already logged in, redirect to dashboard
-  if (user) {
-    navigate("/dashboard");
-    return null;
+  useEffect(() => {
+    if (!loading && user) {
+      navigate("/dashboard", { replace: true });
+    }
+  }, [user, loading, navigate]);
+
+  if (loading || user) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="h-8 w-8 rounded-full gradient-primary animate-spin" />
+      </div>
+    );
   }
 
   return (
