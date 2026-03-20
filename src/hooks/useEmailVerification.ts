@@ -3,8 +3,8 @@ import { useAuth } from '@/contexts/AuthContext';
 export function useEmailVerified() {
   const { user } = useAuth();
   
-  // Check if the user's email is confirmed
-  const isVerified = user?.email_confirmed_at != null;
+  // Auto-confirm mode: all authenticated users are treated as verified
+  const isVerified = !!user;
   
   return {
     isVerified,

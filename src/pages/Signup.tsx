@@ -1,21 +1,26 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Mail, Lock } from "lucide-react";
+import { ArrowLeft, Mail, Lock, CheckCircle } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 
 const Signup = () => {
   const navigate = useNavigate();
-  const { signUp } = useAuth();
+  const { signUp, signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState('');
 
   const handleSignup = async () => {
+    if (!email.includes('@')) {
+      toast.error("Please enter a valid email address");
+      return;
+    }
     if (password.length < 6) {
       toast.error("Password must be at least 6 characters");
       return;
@@ -24,15 +29,36 @@ const Signup = () => {
       toast.error("Passwords don't match");
       return;
     }
+
     setLoading(true);
+    setStatus('Creating account…');
+
     const { error } = await signUp(email, password);
-    setLoading(false);
     if (error) {
-      toast.error(error.message);
-    } else {
-      toast.success("Account created! Check your email to verify.");
-      navigate("/seed-phrase");
+      setLoading(false);
+      setStatus('');
+      if (error.message.includes('already registered') || error.message.includes('already been registered')) {
+        toast.error("Email already in use. Try logging in instead.");
+      } else {
+        toast.error(error.message || "Signup failed, try again");
+      }
+      return;
     }
+
+    // Auto-login after signup
+    setStatus('Logging you in…');
+    const { error: loginError } = await signIn(email, password);
+    setLoading(false);
+    setStatus('');
+
+    if (loginError) {
+      toast.error("Account created but login failed. Please sign in manually.");
+      navigate("/login");
+      return;
+    }
+
+    toast.success("Welcome to NexWallet! 🎉");
+    navigate("/seed-phrase");
   };
 
   return (
@@ -52,6 +78,11 @@ const Signup = () => {
           </div>
           <h1 className="mb-2 font-display text-2xl font-bold text-foreground">Create Account</h1>
           <p className="mb-8 text-muted-foreground">Sign up to create your crypto wallet.</p>
+
+          <div className="flex items-center gap-2 mb-4 px-3 py-2 rounded-xl bg-success/10 border border-success/20">
+            <CheckCircle className="h-4 w-4 text-success shrink-0" />
+            <span className="text-xs text-success font-medium">Auto-verified ✅ — No email confirmation needed</span>
+          </div>
           
           <Input
             type="email"
@@ -80,7 +111,12 @@ const Signup = () => {
             className="w-full gradient-primary h-12 rounded-xl text-base font-semibold text-primary-foreground"
             disabled={!email.includes('@') || !password || loading}
           >
-            {loading ? 'Creating...' : 'Create Account'}
+            {loading ? (
+              <span className="flex items-center gap-2">
+                <div className="h-4 w-4 rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground animate-spin" />
+                {status}
+              </span>
+            ) : 'Create Account'}
           </Button>
           <p className="text-sm text-muted-foreground mt-4 text-center">
             Already have an account? <button onClick={() => navigate("/login")} className="text-primary font-medium">Log in</button>
