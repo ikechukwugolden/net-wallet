@@ -28,6 +28,7 @@ import Terms from "./pages/Terms";
 import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 import AiAssistant from "./components/AiAssistant";
+import InstallBanner from "./components/InstallBanner";
 
 const queryClient = new QueryClient();
 
@@ -63,6 +64,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
             <AiAssistant />
+            <InstallBanner />
           </BrowserRouter>
         </TooltipProvider>
       </WalletProvider>
