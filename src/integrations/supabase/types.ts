@@ -44,6 +44,122 @@ export type Database = {
         }
         Relationships: []
       }
+      p2p_offers: {
+        Row: {
+          available_qty: number
+          created_at: string
+          crypto: string
+          fiat_currency: string
+          id: string
+          max_amount: number
+          min_amount: number
+          payment_methods: string[]
+          price_per_unit: number
+          status: string
+          type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          available_qty: number
+          created_at?: string
+          crypto?: string
+          fiat_currency?: string
+          id?: string
+          max_amount?: number
+          min_amount?: number
+          payment_methods?: string[]
+          price_per_unit: number
+          status?: string
+          type: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          available_qty?: number
+          created_at?: string
+          crypto?: string
+          fiat_currency?: string
+          id?: string
+          max_amount?: number
+          min_amount?: number
+          payment_methods?: string[]
+          price_per_unit?: number
+          status?: string
+          type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      p2p_trades: {
+        Row: {
+          buyer_confirmed_at: string | null
+          buyer_id: string
+          created_at: string
+          crypto: string
+          crypto_amount: number
+          expires_at: string
+          fee_amount: number
+          fiat_amount: number
+          fiat_currency: string
+          id: string
+          offer_id: string
+          payment_method: string
+          price_per_unit: number
+          seller_confirmed_at: string | null
+          seller_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          buyer_confirmed_at?: string | null
+          buyer_id: string
+          created_at?: string
+          crypto: string
+          crypto_amount: number
+          expires_at?: string
+          fee_amount?: number
+          fiat_amount: number
+          fiat_currency?: string
+          id?: string
+          offer_id: string
+          payment_method?: string
+          price_per_unit: number
+          seller_confirmed_at?: string | null
+          seller_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          buyer_confirmed_at?: string | null
+          buyer_id?: string
+          created_at?: string
+          crypto?: string
+          crypto_amount?: number
+          expires_at?: string
+          fee_amount?: number
+          fiat_amount?: number
+          fiat_currency?: string
+          id?: string
+          offer_id?: string
+          payment_method?: string
+          price_per_unit?: number
+          seller_confirmed_at?: string | null
+          seller_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "p2p_trades_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "p2p_offers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments: {
         Row: {
           amount: number
