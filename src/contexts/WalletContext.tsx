@@ -126,3 +126,8 @@ export const useWallet = () => {
   if (!ctx) throw new Error('useWallet must be used within WalletProvider');
   return ctx;
 };
+
+// Force full reload on HMR to keep Provider/consumer Context identity in sync
+if (import.meta.hot) {
+  import.meta.hot.invalidate();
+}
