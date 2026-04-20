@@ -35,47 +35,66 @@ function checkRateLimit(userId: string): boolean {
   return true;
 }
 
-function getRpcUrl(network: string): string {
+function getRpcUrls(network: string): string[] {
   const apiKey = Deno.env.get('ALCHEMY_API_KEY');
   if (!apiKey) throw new Error('RPC provider not configured');
 
-  const urls: Record<string, string> = {
-    ethereum: `https://eth-mainnet.g.alchemy.com/v2/${apiKey}`,
-    sepolia: `https://eth-sepolia.g.alchemy.com/v2/${apiKey}`,
-    arbitrum: `https://arb-mainnet.g.alchemy.com/v2/${apiKey}`,
-    arbitrum_sepolia: `https://arb-sepolia.g.alchemy.com/v2/${apiKey}`,
-    optimism: `https://opt-mainnet.g.alchemy.com/v2/${apiKey}`,
-    zksync_sepolia: `https://zksync-sepolia.g.alchemy.com/v2/${apiKey}`,
-    worldchain: `https://worldchain-mainnet.g.alchemy.com/v2/${apiKey}`,
-    shape: `https://shape-mainnet.g.alchemy.com/v2/${apiKey}`,
-    shape_sepolia: `https://shape-sepolia.g.alchemy.com/v2/${apiKey}`,
-    bsc: 'https://bsc-dataseed1.binance.org',
-    polygon: 'https://polygon-rpc.com',
+  const urls: Record<string, string[]> = {
+    ethereum: [`https://eth-mainnet.g.alchemy.com/v2/${apiKey}`],
+    sepolia: [`https://eth-sepolia.g.alchemy.com/v2/${apiKey}`],
+    arbitrum: [`https://arb-mainnet.g.alchemy.com/v2/${apiKey}`],
+    arbitrum_sepolia: [`https://arb-sepolia.g.alchemy.com/v2/${apiKey}`],
+    optimism: [`https://opt-mainnet.g.alchemy.com/v2/${apiKey}`],
+    zksync_sepolia: [`https://zksync-sepolia.g.alchemy.com/v2/${apiKey}`],
+    worldchain: [`https://worldchain-mainnet.g.alchemy.com/v2/${apiKey}`],
+    shape: [`https://shape-mainnet.g.alchemy.com/v2/${apiKey}`],
+    shape_sepolia: [`https://shape-sepolia.g.alchemy.com/v2/${apiKey}`],
+    polygon: [
+      `https://polygon-mainnet.g.alchemy.com/v2/${apiKey}`,
+      'https://polygon-rpc.com',
+      'https://polygon.llamarpc.com',
+    ],
+    bsc: [
+      `https://bnb-mainnet.g.alchemy.com/v2/${apiKey}`,
+      'https://bsc-dataseed1.binance.org',
+      'https://bsc-dataseed2.binance.org',
+    ],
   };
 
-  const url = urls[network];
-  if (!url) throw new Error('Invalid network');
-  return url;
+  const list = urls[network];
+  if (!list || list.length === 0) throw new Error('Invalid network');
+  return list;
 }
 
 async function rpcCall(network: string, method: string, params: unknown[]) {
-  const url = getRpcUrl(network);
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-  });
+  const urls = getRpcUrls(network);
+  let lastError: Error | null = null;
 
-  const text = await res.text();
-  let data;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    throw new Error('Upstream RPC returned invalid response');
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+      });
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch {
+        lastError = new Error(`Invalid response from ${new URL(url).host}`);
+        continue;
+      }
+      if (data.error) {
+        // Application-level RPC error — don't retry other endpoints
+        throw new Error(data.error.message || 'RPC error');
+      }
+      return data.result;
+    } catch (e) {
+      lastError = e instanceof Error ? e : new Error(String(e));
+      continue;
+    }
   }
 
-  if (data.error) throw new Error(data.error.message || 'RPC error');
-  return data.result;
+  throw new Error(`All RPC endpoints failed for ${network}: ${lastError?.message ?? 'unknown'}`);
 }
 
 const BALANCE_OF_SELECTOR = '0x70a08231';
