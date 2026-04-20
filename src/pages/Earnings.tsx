@@ -21,6 +21,7 @@ const Earnings = () => {
       const { data } = await supabase
         .from('earnings')
         .select('amount')
+        .eq('user_id', user.id)
         .order('created_at', { ascending: false });
       
       if (data && data.length > 0) {

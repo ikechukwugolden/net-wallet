@@ -136,4 +136,17 @@ export function signTransaction(privateKey: string, tx: ethers.TransactionReques
 
 // ===== FEE CONSTANTS =====
 export const FEE_PERCENTAGE = 0.005; // 0.5%
-export const OWNER_WALLET = 'pIrJFGTiHGTibM0mASyiE'; // TODO: Replace with real ETH address
+// Owner wallet for fee collection. Must be a valid Ethereum address (0x + 40 hex chars).
+// Set VITE_OWNER_WALLET in environment to override; falls back to a burn-safe zero address
+// to prevent accidental sends to an invalid placeholder.
+const ENV_OWNER = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_OWNER_WALLET;
+const ETH_ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
+export const OWNER_WALLET: string =
+  ENV_OWNER && ETH_ADDRESS_RE.test(ENV_OWNER)
+    ? ENV_OWNER
+    : '0x0000000000000000000000000000000000000000';
+
+if (OWNER_WALLET === '0x0000000000000000000000000000000000000000') {
+  // eslint-disable-next-line no-console
+  console.warn('[wallet] OWNER_WALLET is not configured. Set VITE_OWNER_WALLET to a valid Ethereum address before collecting fees.');
+}
