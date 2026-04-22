@@ -51,8 +51,8 @@ function getRpcUrls(network: string): string[] {
     shape_sepolia: [`https://shape-sepolia.g.alchemy.com/v2/${apiKey}`],
     polygon: [
       `https://polygon-mainnet.g.alchemy.com/v2/${apiKey}`,
-      'https://polygon-rpc.com',
-      'https://polygon.llamarpc.com',
+      'https://rpc.ankr.com/polygon',
+      'https://polygon-bor-rpc.publicnode.com',
     ],
     bsc: [
       `https://bnb-mainnet.g.alchemy.com/v2/${apiKey}`,
