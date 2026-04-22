@@ -90,6 +90,19 @@ serve(async (req) => {
         })
         .eq('reference', reference);
 
+      // Record earnings server-side on successful payment
+      if (newStatus === 'success' && txData.metadata?.user_id) {
+        const feePercentage = 0.005; // 0.5%
+        const paymentAmount = (txData.amount || 0) / 100;
+        await supabase.from('earnings').insert({
+          user_id: txData.metadata.user_id,
+          amount: paymentAmount * feePercentage,
+          token: txData.metadata.crypto_token || 'ETH',
+          source: 'buy_fee',
+          tx_hash: reference,
+        });
+      }
+
       return new Response(JSON.stringify({ status: newStatus, data: txData }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
