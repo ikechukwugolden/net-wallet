@@ -200,12 +200,13 @@ const P2P = () => {
       return;
     }
 
-    // Save fee as earnings
-    await supabase.from('earnings').insert({
-      user_id: user.id,
-      amount: fee * offer.price_per_unit,
-      source: 'p2p_fee',
-      token: offer.crypto,
+    // Save fee as earnings via server-side edge function
+    await supabase.functions.invoke('record-earning', {
+      body: {
+        amount: fee * offer.price_per_unit,
+        source: 'p2p_fee',
+        token: offer.crypto,
+      },
     });
 
     toast.success('Trade started! Send payment to the seller.');

@@ -85,13 +85,14 @@ const Send = () => {
         fee_amount: parseFloat(amount) * FEE_PERCENTAGE,
       });
 
-      // Log earnings
-      await supabase.from('earnings').insert({
-        user_id: user.id,
-        amount: parseFloat(amount) * FEE_PERCENTAGE,
-        token: network.symbol,
-        source: 'transaction_fee',
-        tx_hash: txHash,
+      // Log earnings via server-side edge function
+      await supabase.functions.invoke('record-earning', {
+        body: {
+          amount: parseFloat(amount) * FEE_PERCENTAGE,
+          token: network.symbol,
+          source: 'transaction_fee',
+          tx_hash: txHash,
+        },
       });
 
       toast.success(`Sent ${amount} ${network.symbol}! TX: ${txHash.slice(0, 10)}...`);

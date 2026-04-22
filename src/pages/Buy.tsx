@@ -72,12 +72,13 @@ const Buy = () => {
               tx_hash: verifyRef,
               fee_amount: (data.data?.amount || 0) / 100 * FEE_PERCENTAGE,
             });
-            await supabase.from('earnings').insert({
-              user_id: user.id,
-              amount: (data.data?.amount || 0) / 100 * FEE_PERCENTAGE,
-              token: data.data?.metadata?.crypto_token || 'ETH',
-              source: 'buy_fee',
-              tx_hash: verifyRef,
+            await supabase.functions.invoke('record-earning', {
+              body: {
+                amount: (data.data?.amount || 0) / 100 * FEE_PERCENTAGE,
+                token: data.data?.metadata?.crypto_token || 'ETH',
+                source: 'buy_fee',
+                tx_hash: verifyRef,
+              },
             });
           }
         } else {
