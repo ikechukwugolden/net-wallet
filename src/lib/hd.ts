@@ -1,6 +1,7 @@
 // HD wallet derivation — BIP39 / BIP32 / BIP44 (EVM) / BIP84 (BTC native segwit)
 // Pure client-side. Mnemonic never leaves the device.
 import * as bip39 from '@scure/bip39';
+// @ts-expect-error — subpath has no TS export map but file exists at runtime
 import { wordlist } from '@scure/bip39/wordlists/english';
 import { HDKey } from '@scure/bip32';
 import { ethers } from 'ethers';

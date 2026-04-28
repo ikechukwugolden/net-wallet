@@ -2,13 +2,11 @@
 // Used for balance lookups, UTXO fetching, fee estimation, and broadcast.
 import * as bitcoin from 'bitcoinjs-lib';
 import * as ecc from '@bitcoinerlab/secp256k1';
-import { ECPairFactory } from 'ecpair';
-
-let ECPair: ReturnType<typeof ECPairFactory> | null = null;
+// ecpair is loaded lazily to avoid bundling on EVM-only flows
+let ECPair: any = null;
 async function getECPair() {
   if (ECPair) return ECPair;
-  // ecpair is ESM-only; lazy import to avoid bundling cost on EVM-only flows
-  const mod = await import('ecpair');
+  const mod: any = await import(/* @vite-ignore */ 'ecpair');
   ECPair = mod.ECPairFactory(ecc);
   return ECPair;
 }
@@ -119,14 +117,14 @@ export async function sendBtc({
     psbt.addInput({
       hash: u.txid,
       index: u.vout,
-      witnessUtxo: { script: p2wpkh.output, value: u.value },
+      witnessUtxo: { script: p2wpkh.output, value: BigInt(u.value) },
     });
   }
-  psbt.addOutput({ address: toAddress, value: sendSats });
+  psbt.addOutput({ address: toAddress, value: BigInt(sendSats) });
   const change = inSum - sendSats - fee;
   if (change > 546) {
     // Avoid dust
-    psbt.addOutput({ address: fromAddress, value: change });
+    psbt.addOutput({ address: fromAddress, value: BigInt(change) });
   }
 
   const signer = {
