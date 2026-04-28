@@ -33,6 +33,7 @@ const SeedPhrase = () => {
   }, []);
 
   const [verifyInputs, setVerifyInputs] = useState<Record<number, string>>({});
+  const [acknowledged, setAcknowledged] = useState(false);
   const allCorrect = verifyIndices.every(i => verifyInputs[i]?.toLowerCase().trim() === seedWords[i]);
 
   const handleCopy = () => {
@@ -150,7 +151,11 @@ const SeedPhrase = () => {
               <ShieldAlert className="h-7 w-7 text-primary" />
             </div>
             <h1 className="mb-2 font-display text-2xl font-bold text-foreground">Verify Your Phrase</h1>
-            <p className="mb-6 text-sm text-muted-foreground">Enter the correct words to confirm you've saved your recovery phrase.</p>
+            <p className="mb-4 text-sm text-muted-foreground">Select the correct words to confirm you've saved your recovery phrase. NetWallet will <strong className="text-foreground">never</strong> ask for your full phrase.</p>
+            <div className="flex items-start gap-2 rounded-xl bg-warning/5 border border-warning/20 p-3 mb-6">
+              <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
+              <p className="text-xs text-warning/80 leading-relaxed">Never share your recovery phrase. Anyone who asks for it is trying to steal your funds.</p>
+            </div>
 
             <div className="space-y-4 mb-8">
               {verifyIndices.map(idx => (
@@ -172,7 +177,19 @@ const SeedPhrase = () => {
               ))}
             </div>
 
-            <Button onClick={handleContinue} className="w-full gradient-primary h-12 rounded-xl text-base font-semibold text-primary-foreground" disabled={!allCorrect}>
+            <label className="flex items-start gap-3 mb-4 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={acknowledged}
+                onChange={e => setAcknowledged(e.target.checked)}
+                className="mt-1 h-4 w-4 rounded border-border accent-primary"
+              />
+              <span className="text-xs text-muted-foreground leading-relaxed">
+                I understand that losing my recovery phrase means losing access to my wallet, and that NetWallet cannot recover it for me.
+              </span>
+            </label>
+
+            <Button onClick={handleContinue} className="w-full gradient-primary h-12 rounded-xl text-base font-semibold text-primary-foreground" disabled={!allCorrect || !acknowledged}>
               Continue to Set Password
             </Button>
           </motion.div>

@@ -11,17 +11,27 @@ const Privacy = () => {
       </Button>
       <h1 className="font-display text-3xl font-bold text-foreground mb-6">Privacy Policy</h1>
       <div className="prose prose-invert max-w-none space-y-4 text-muted-foreground text-sm leading-relaxed">
-        <p><strong className="text-foreground">Last updated:</strong> March 2026</p>
-        <h2 className="text-foreground text-lg font-semibold">1. Information We Collect</h2>
-        <p>NexWallet collects only the minimal information necessary: your email address for authentication and non-sensitive transaction metadata for analytics. We <strong className="text-foreground">never</strong> collect, store, or have access to your private keys, recovery phrases, or wallet passwords.</p>
-        <h2 className="text-foreground text-lg font-semibold">2. Data Storage</h2>
-        <p>Your private keys are encrypted using AES-256-GCM and stored exclusively on your device's local storage. Transaction logs and account data are stored securely in our cloud database with row-level security.</p>
-        <h2 className="text-foreground text-lg font-semibold">3. Data Sharing</h2>
-        <p>We do not sell or share your personal data with third parties. Blockchain transactions are inherently public and visible on their respective networks.</p>
-        <h2 className="text-foreground text-lg font-semibold">4. Security</h2>
-        <p>We implement industry-standard encryption, secure authentication, and follow best practices for protecting your data. However, you are solely responsible for safeguarding your recovery phrase and wallet password.</p>
-        <h2 className="text-foreground text-lg font-semibold">5. Contact</h2>
-        <p>For questions about this privacy policy, contact us at privacy@nexwallet.app.</p>
+        <p><strong className="text-foreground">Last updated:</strong> April 2026</p>
+
+        <h2 className="text-foreground text-lg font-semibold">1. Minimal Data Collection</h2>
+        <p>NetWallet collects only the minimum data necessary to operate: an email address for authentication. We do not collect, store, or have access to your private keys, recovery phrases, or wallet passwords.</p>
+
+        <h2 className="text-foreground text-lg font-semibold">2. No Sensitive Financial Data</h2>
+        <p>We do not store sensitive financial data such as bank account numbers, card details, or wallet credentials. Payment processing, when used, is handled by regulated third-party providers.</p>
+
+        <h2 className="text-foreground text-lg font-semibold">3. Local Key Storage</h2>
+        <p>Your private keys are encrypted with AES-256-GCM and stored exclusively on your device. They never leave your browser.</p>
+
+        <h2 className="text-foreground text-lg font-semibold">4. No Data Selling</h2>
+        <p>We do not sell, rent, or share your personal data with third parties for marketing purposes.</p>
+
+        <h2 className="text-foreground text-lg font-semibold">5. Blockchain Transparency</h2>
+        <p>Blockchain transactions are inherently public on their respective networks. NetWallet does not control this visibility.</p>
+
+        <h2 className="text-foreground text-lg font-semibold">6. Contact</h2>
+        <p>For privacy questions, contact <a href="mailto:privacy@netwallet.app" className="text-primary">privacy@netwallet.app</a>.</p>
+
+        <p className="pt-4 text-xs">© NetWallet. All rights reserved.</p>
       </div>
     </div>
   );

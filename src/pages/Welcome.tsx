@@ -81,13 +81,26 @@ const Welcome = () => {
           I already have a wallet
         </Button>
         <Button variant="ghost" onClick={() => navigate("/import-wallet")} className="w-full text-primary/80 hover:text-primary h-10 text-sm">
-          <Download className="mr-2 h-4 w-4" /> Import Existing Wallet
+          <Download className="mr-2 h-4 w-4" /> Connect Existing Wallet
         </Button>
-        <div className="flex justify-center gap-4 pt-2">
+
+        <div className="flex items-start gap-2 rounded-xl bg-secondary/30 border border-border/50 p-3 mt-2">
+          <Shield className="h-4 w-4 text-success shrink-0 mt-0.5" />
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            NetWallet is a <strong className="text-foreground">non-custodial</strong> platform. We do not store private keys or user funds.
+          </p>
+        </div>
+
+        <div className="flex justify-center gap-4 pt-2 flex-wrap">
           <button onClick={() => navigate("/about")} className="text-xs text-muted-foreground hover:text-foreground">About</button>
           <button onClick={() => navigate("/privacy")} className="text-xs text-muted-foreground hover:text-foreground">Privacy</button>
           <button onClick={() => navigate("/terms")} className="text-xs text-muted-foreground hover:text-foreground">Terms</button>
+          <a href="mailto:support@netwallet.app" className="text-xs text-muted-foreground hover:text-foreground">Contact</a>
         </div>
+        <p className="text-center text-[10px] text-muted-foreground/60 leading-relaxed pt-1">
+          NetWallet is a technology platform and does not provide financial, investment, or custodial services.<br />
+          © NetWallet. All rights reserved.
+        </p>
       </motion.div>
     </div>
   );
