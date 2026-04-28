@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowLeft, Lock, ShieldCheck } from "lucide-react";
 import { useWallet } from "@/contexts/WalletContext";
-import { saveWalletLocally } from "@/lib/wallet";
+import { saveWalletLocally, saveVaultLocally, VaultData } from "@/lib/wallet";
+import { deriveEvmAccount, deriveBtcAccount } from "@/lib/hd";
 import { toast } from "sonner";
 
 const SetPassword = () => {
@@ -30,7 +31,16 @@ const SetPassword = () => {
     }
     setLoading(true);
     try {
-      await saveWalletLocally(wallet, password);
+      // Always create the HD vault (mnemonic-based) — derives EVM + BTC accounts
+      if (wallet.mnemonic) {
+        const evm = await deriveEvmAccount(wallet.mnemonic, 0);
+        const btc = await deriveBtcAccount(wallet.mnemonic, 0);
+        const vault: VaultData = { mnemonic: wallet.mnemonic, accounts: [evm, btc] };
+        await saveVaultLocally(vault, password);
+      } else {
+        // Imported via private key only (no mnemonic) — fall back to single wallet
+        await saveWalletLocally(wallet, password);
+      }
       toast.success("Wallet encrypted and saved!");
       navigate("/dashboard");
     } catch (err) {
