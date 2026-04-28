@@ -49,6 +49,100 @@ const Settings = () => {
 
   const renderSection = () => {
     switch (activeSection) {
+      case 'wallets':
+        return (
+          <div className="space-y-3">
+            <p className="text-xs text-muted-foreground leading-relaxed mb-2">
+              Multiple accounts derived from the same recovery phrase using BIP44 / BIP84. Switching is instant and uses no network fee.
+            </p>
+            {accounts.map(acc => (
+              <div key={acc.id} className={`glass-card rounded-2xl p-4 ${activeAccount?.id === acc.id ? 'border border-primary/40' : ''}`}>
+                <div className="flex items-center gap-3">
+                  <div className={`h-9 w-9 rounded-xl flex items-center justify-center text-[10px] font-bold ${acc.chainType === 'btc' ? 'bg-warning/15 text-warning' : 'bg-primary/15 text-primary'}`}>
+                    {acc.chainType === 'btc' ? 'BTC' : 'EVM'}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    {renamingId === acc.id ? (
+                      <div className="flex items-center gap-2">
+                        <Input value={renameValue} onChange={e => setRenameValue(e.target.value)}
+                          className="h-8 bg-secondary/50 border-border text-foreground text-sm" autoFocus />
+                        <button
+                          onClick={async () => {
+                            if (!walletPassword) return toast.error('Enter your wallet password below first');
+                            const ok = await renameAccount(acc.id, renameValue.trim() || acc.name, walletPassword);
+                            if (ok) { toast.success('Renamed'); setRenamingId(null); }
+                            else toast.error('Wrong password');
+                          }}
+                          className="h-8 px-2 rounded-lg bg-primary/10 text-primary text-xs font-medium"
+                        >Save</button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm font-medium text-foreground truncate">{acc.name}</p>
+                        <button onClick={() => { setRenamingId(acc.id); setRenameValue(acc.name); }}>
+                          <Edit2 className="h-3 w-3 text-muted-foreground" />
+                        </button>
+                      </div>
+                    )}
+                    <p className="text-[11px] font-mono text-muted-foreground truncate">{acc.address}</p>
+                  </div>
+                  {activeAccount?.id === acc.id ? (
+                    <Check className="h-4 w-4 text-success shrink-0" />
+                  ) : (
+                    <button onClick={() => switchAccount(acc.id)} className="text-xs text-primary font-medium px-2 py-1 rounded-lg bg-primary/10 hover:bg-primary/20 transition-colors">
+                      Use
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+
+            <div className="glass-card rounded-2xl p-4 space-y-3">
+              <p className="text-sm font-medium text-foreground">Add new account</p>
+              <div className="flex gap-2">
+                <button onClick={() => setNewAccountChain('evm')}
+                  className={`flex-1 rounded-xl py-2 text-xs font-medium ${newAccountChain === 'evm' ? 'bg-primary text-primary-foreground' : 'bg-secondary/50 text-muted-foreground'}`}>
+                  Ethereum / EVM
+                </button>
+                <button onClick={() => setNewAccountChain('btc')}
+                  className={`flex-1 rounded-xl py-2 text-xs font-medium ${newAccountChain === 'btc' ? 'bg-warning text-background' : 'bg-secondary/50 text-muted-foreground'}`}>
+                  Bitcoin
+                </button>
+              </div>
+              <Input
+                placeholder="Account name (optional)"
+                value={newAccountName}
+                onChange={e => setNewAccountName(e.target.value)}
+                className="h-10 bg-secondary/50 border-border text-foreground text-sm"
+              />
+              <Input
+                type="password"
+                placeholder="Wallet password (to unlock vault)"
+                value={walletPassword}
+                onChange={e => setWalletPassword(e.target.value)}
+                className="h-10 bg-secondary/50 border-border text-foreground text-sm"
+              />
+              <Button
+                disabled={busy || !walletPassword}
+                onClick={async () => {
+                  setBusy(true);
+                  const fresh = await addAccount(newAccountChain, newAccountName.trim(), walletPassword);
+                  setBusy(false);
+                  if (!fresh) return toast.error('Wrong password or vault not found');
+                  toast.success(`Added ${fresh.name}`);
+                  setNewAccountName('');
+                }}
+                className="w-full gradient-primary h-11 rounded-xl text-sm font-semibold text-primary-foreground"
+              >
+                <Plus className="mr-1 h-4 w-4" /> {busy ? 'Deriving...' : 'Create account'}
+              </Button>
+              <p className="text-[10px] text-muted-foreground/70 leading-relaxed">
+                Derived from your existing recovery phrase. The phrase is decrypted locally and never sent anywhere.
+              </p>
+            </div>
+          </div>
+        );
+
       case 'profile':
         return (
           <div className="space-y-4">
