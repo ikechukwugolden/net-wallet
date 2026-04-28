@@ -111,6 +111,28 @@ const Dashboard = () => {
         ))}
       </div>
 
+      {!isLoading && balanceNum === 0 && (
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
+          className="relative z-10 mx-6 mt-6 glass-card rounded-2xl p-5">
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+              <Sparkles className="h-4 w-4 text-primary" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-foreground mb-1">Your wallet is empty</p>
+              <p className="text-xs text-muted-foreground leading-relaxed mb-3">
+                Add funds to start using NetWallet. You can buy crypto with cash, receive from another wallet, or trade peer-to-peer.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button onClick={() => navigate('/buy')} className="text-xs font-medium px-3 py-1.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors">Buy crypto</button>
+                <button onClick={() => navigate('/receive')} className="text-xs font-medium px-3 py-1.5 rounded-full bg-success/10 text-success hover:bg-success/20 transition-colors">Receive</button>
+                <button onClick={() => navigate('/p2p')} className="text-xs font-medium px-3 py-1.5 rounded-full bg-accent/10 text-accent hover:bg-accent/20 transition-colors">P2P trade</button>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      )}
+
       <div className="relative z-10 mx-6 mt-8">
         <h3 className="mb-4 font-display text-sm font-semibold text-muted-foreground uppercase tracking-wider">Assets on {currentNetwork?.name}</h3>
         <div className="space-y-2">
