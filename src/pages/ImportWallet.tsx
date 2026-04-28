@@ -53,8 +53,8 @@ const ImportWallet = () => {
           <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/10">
             <Key className="h-7 w-7 text-accent" />
           </div>
-          <h1 className="mb-2 font-display text-2xl font-bold text-foreground">Import Wallet</h1>
-          <p className="mb-6 text-muted-foreground text-sm">Import using your recovery phrase or private key.</p>
+          <h1 className="mb-2 font-display text-2xl font-bold text-foreground">Connect Existing Wallet</h1>
+          <p className="mb-6 text-muted-foreground text-sm">Connect using your recovery phrase or private key. Your keys stay encrypted on this device — NetWallet never sees them.</p>
 
           <div className="flex items-start gap-3 rounded-2xl bg-warning/5 border border-warning/20 p-3 mb-6">
             <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />

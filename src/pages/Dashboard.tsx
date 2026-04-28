@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { ArrowUpRight, ArrowDownLeft, CreditCard, ArrowLeftRight, Bell, Copy, Check, RefreshCw } from "lucide-react";
+import { ArrowUpRight, ArrowDownLeft, CreditCard, ArrowLeftRight, Bell, Copy, Check, RefreshCw, Shield, Key, Link2, EyeOff } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import TokenIcon from "@/components/TokenIcon";
 import BottomNav from "@/components/BottomNav";
@@ -135,6 +135,28 @@ const Dashboard = () => {
               </div>
             </motion.div>
           ))}
+        </div>
+      </div>
+
+      <div className="relative z-10 mx-6 mt-8">
+        <h3 className="mb-3 font-display text-sm font-semibold text-muted-foreground uppercase tracking-wider">Security & Transparency</h3>
+        <div className="glass-card rounded-2xl p-4 space-y-3">
+          {[
+            { icon: Shield, text: "NetWallet is a non-custodial platform" },
+            { icon: Key, text: "You retain full control of your wallet" },
+            { icon: EyeOff, text: "No private keys or recovery phrases are stored" },
+            { icon: Link2, text: "All transactions occur on-chain" },
+          ].map((item, i) => (
+            <div key={i} className="flex items-center gap-3">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-success/10">
+                <item.icon className="h-4 w-4 text-success" />
+              </div>
+              <p className="text-xs text-foreground/80 leading-relaxed">{item.text}</p>
+            </div>
+          ))}
+          <p className="text-[10px] text-muted-foreground/70 leading-relaxed pt-2 border-t border-border/40">
+            NetWallet is a non-custodial interface that enables you to interact with blockchain networks. We do not hold or control user funds.
+          </p>
         </div>
       </div>
 
