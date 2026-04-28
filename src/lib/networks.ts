@@ -166,3 +166,4 @@ export const SUPPORTED_NETWORKS: NetworkConfig[] = [
 
 export const getNetworkById = (id: string) => SUPPORTED_NETWORKS.find(n => n.id === id);
 export const getNetworkByChainId = (chainId: number) => SUPPORTED_NETWORKS.find(n => n.chainId === chainId);
+export const getChainKind = (id: string): ChainKind => getNetworkById(id)?.chainKind ?? 'evm';
