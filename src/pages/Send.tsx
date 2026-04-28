@@ -44,7 +44,7 @@ const Send = () => {
 
   const handleReview = async () => {
     if (!address) return;
-    if (!isValidAddress(toAddress)) {
+    if (!validateRecipient(toAddress)) {
       toast.error('Please enter a valid wallet address');
       return;
     }
@@ -52,52 +52,68 @@ const Send = () => {
       toast.error('Insufficient balance');
       return;
     }
-    try {
-      const gas = await estimateGas(selectedNetwork, address, toAddress);
-      setGasEstimate(`~${parseFloat(gas.gasCostEth).toFixed(6)} ${network?.symbol}`);
-    } catch {
-      setGasEstimate('Unable to estimate');
+    if (chainKind === 'btc') {
+      setGasEstimate('Network fee included');
+    } else {
+      try {
+        const gas = await estimateGas(selectedNetwork, address, toAddress);
+        setGasEstimate(`~${parseFloat(gas.gasCostEth).toFixed(6)} ${network?.symbol}`);
+      } catch {
+        setGasEstimate('Unable to estimate');
+      }
     }
     setShowConfirm(true);
   };
 
   const handleSend = async () => {
-    if (!wallet || !network || !user) return;
+    if (!network || !user || !activeAccount) return;
     setSending(true);
     try {
-      const signedTx = await buildAndSignTransaction(
-        wallet.privateKey,
-        selectedNetwork,
-        toAddress,
-        amount,
-        network.chainId
-      );
-      const txHash = await sendSignedTransaction(selectedNetwork, signedTx);
+      let txHash: string;
+      if (chainKind === 'btc') {
+        txHash = await sendBtc({
+          wifPrivateKey: activeAccount.privateKey,
+          fromAddress: activeAccount.address,
+          toAddress,
+          amountBtc: amount,
+        });
+      } else {
+        if (!wallet) throw new Error('Wallet locked');
+        const signedTx = await buildAndSignTransaction(
+          wallet.privateKey,
+          selectedNetwork,
+          toAddress,
+          amount,
+          network.chainId
+        );
+        txHash = await sendSignedTransaction(selectedNetwork, signedTx);
+      }
 
-      // Log transaction in Supabase
       await supabase.from('transactions').insert({
         user_id: user.id,
-        wallet_address: address!,
+        wallet_address: activeAccount.address,
         type: 'send',
         amount: parseFloat(amount),
         token: network.symbol,
         network: selectedNetwork,
         to_address: toAddress,
-        from_address: address!,
+        from_address: activeAccount.address,
         tx_hash: txHash,
         status: 'completed',
         fee_amount: parseFloat(amount) * FEE_PERCENTAGE,
       });
 
-      // Log earnings via server-side edge function
-      await supabase.functions.invoke('record-earning', {
-        body: {
-          amount: parseFloat(amount) * FEE_PERCENTAGE,
-          token: network.symbol,
-          source: 'transaction_fee',
-          tx_hash: txHash,
-        },
-      });
+      // Log earnings via server-side edge function (EVM only)
+      if (chainKind === 'evm') {
+        await supabase.functions.invoke('record-earning', {
+          body: {
+            amount: parseFloat(amount) * FEE_PERCENTAGE,
+            token: network.symbol,
+            source: 'transaction_fee',
+            tx_hash: txHash,
+          },
+        });
+      }
 
       toast.success(`Sent ${amount} ${network.symbol}! TX: ${txHash.slice(0, 10)}...`);
       setShowConfirm(false);
