@@ -1,16 +1,17 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { ArrowUpRight, ArrowDownLeft, CreditCard, ArrowLeftRight, Bell, Copy, Check, RefreshCw, Shield, Key, Link2, EyeOff } from "lucide-react";
+import { ArrowUpRight, ArrowDownLeft, CreditCard, ArrowLeftRight, Bell, Copy, Check, RefreshCw, Shield, Key, Link2, EyeOff, Sparkles, Info } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import TokenIcon from "@/components/TokenIcon";
 import BottomNav from "@/components/BottomNav";
 import UnlockScreen from "@/components/UnlockScreen";
+import AccountSwitcher from "@/components/AccountSwitcher";
 import { toast } from "sonner";
 import { useWallet } from "@/contexts/WalletContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { SUPPORTED_NETWORKS } from "@/lib/networks";
-import { hasStoredWallet } from "@/lib/wallet";
+import { hasStoredWallet, hasStoredVault } from "@/lib/wallet";
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -19,7 +20,7 @@ const Dashboard = () => {
   const [copied, setCopied] = useState(false);
 
   // Show unlock screen if wallet is locked
-  if (isLocked && hasStoredWallet()) {
+  if (isLocked && (hasStoredWallet() || hasStoredVault())) {
     return <UnlockScreen />;
   }
 
@@ -56,6 +57,7 @@ const Dashboard = () => {
           <h1 className="font-display text-lg font-semibold text-foreground">My Wallet</h1>
         </div>
         <div className="flex items-center gap-2">
+          <AccountSwitcher />
           <Select value={selectedNetwork} onValueChange={setSelectedNetwork}>
             <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-border bg-secondary/50 px-3 text-xs text-foreground">
               <SelectValue />
@@ -108,6 +110,28 @@ const Dashboard = () => {
           </motion.button>
         ))}
       </div>
+
+      {!isLoading && balanceNum === 0 && (
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
+          className="relative z-10 mx-6 mt-6 glass-card rounded-2xl p-5">
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+              <Sparkles className="h-4 w-4 text-primary" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-foreground mb-1">Your wallet is empty</p>
+              <p className="text-xs text-muted-foreground leading-relaxed mb-3">
+                Add funds to start using NetWallet. You can buy crypto with cash, receive from another wallet, or trade peer-to-peer.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button onClick={() => navigate('/buy')} className="text-xs font-medium px-3 py-1.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors">Buy crypto</button>
+                <button onClick={() => navigate('/receive')} className="text-xs font-medium px-3 py-1.5 rounded-full bg-success/10 text-success hover:bg-success/20 transition-colors">Receive</button>
+                <button onClick={() => navigate('/p2p')} className="text-xs font-medium px-3 py-1.5 rounded-full bg-accent/10 text-accent hover:bg-accent/20 transition-colors">P2P trade</button>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      )}
 
       <div className="relative z-10 mx-6 mt-8">
         <h3 className="mb-4 font-display text-sm font-semibold text-muted-foreground uppercase tracking-wider">Assets on {currentNetwork?.name}</h3>

@@ -4,7 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowLeft, Key, FileText, AlertTriangle } from "lucide-react";
-import { importWalletFromMnemonic, importWalletFromPrivateKey, saveWalletLocally } from "@/lib/wallet";
+import { importWalletFromMnemonic, importWalletFromPrivateKey, saveWalletLocally, saveVaultLocally, VaultData } from "@/lib/wallet";
+import { deriveEvmAccount, deriveBtcAccount } from "@/lib/hd";
 import { useWallet } from "@/contexts/WalletContext";
 import { toast } from "sonner";
 
@@ -23,7 +24,11 @@ const ImportWallet = () => {
       if (method === 'mnemonic') {
         const data = importWalletFromMnemonic(input);
         setWallet(data);
-        await saveWalletLocally(data, password);
+        // Build HD vault with EVM + BTC accounts derived from the imported phrase
+        const evm = await deriveEvmAccount(data.mnemonic, 0);
+        const btc = await deriveBtcAccount(data.mnemonic, 0);
+        const vault: VaultData = { mnemonic: data.mnemonic, accounts: [evm, btc] };
+        await saveVaultLocally(vault, password);
       } else {
         const data = importWalletFromPrivateKey(input);
         const walletData = { ...data, mnemonic: '' };

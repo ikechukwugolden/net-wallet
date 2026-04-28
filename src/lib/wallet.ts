@@ -83,6 +83,8 @@ export async function decryptData(encryptedBase64: string, password: string): Pr
 const WALLET_STORAGE_KEY = 'nexwallet_encrypted_wallet';
 const WALLET_ADDRESS_KEY = 'nexwallet_address';
 const LAST_ACTIVITY_KEY = 'nexwallet_last_activity';
+const VAULT_STORAGE_KEY = 'nexwallet_encrypted_vault'; // multi-account HD vault
+const ACTIVE_ACCOUNT_KEY = 'nexwallet_active_account';
 
 export async function saveWalletLocally(walletData: WalletData, password: string): Promise<void> {
   const encrypted = await encryptData(JSON.stringify(walletData), password);
@@ -113,6 +115,52 @@ export function clearWalletStorage(): void {
   localStorage.removeItem(WALLET_STORAGE_KEY);
   localStorage.removeItem(WALLET_ADDRESS_KEY);
   localStorage.removeItem(LAST_ACTIVITY_KEY);
+  localStorage.removeItem(VAULT_STORAGE_KEY);
+  localStorage.removeItem(ACTIVE_ACCOUNT_KEY);
+}
+
+// ===== HD VAULT (multi-account) =====
+// Stored encrypted as JSON: { mnemonic, accounts: DerivedAccount[] }
+
+export interface VaultData {
+  mnemonic: string;
+  accounts: import('./hd').DerivedAccount[];
+}
+
+export async function saveVaultLocally(vault: VaultData, password: string): Promise<void> {
+  const encrypted = await encryptData(JSON.stringify(vault), password);
+  localStorage.setItem(VAULT_STORAGE_KEY, encrypted);
+  // Mirror current first EVM account into legacy keys for back-compat with single-wallet flows
+  const evm = vault.accounts.find(a => a.chainType === 'evm');
+  if (evm) {
+    const legacy: WalletData = { address: evm.address, privateKey: evm.privateKey, mnemonic: vault.mnemonic };
+    const encLegacy = await encryptData(JSON.stringify(legacy), password);
+    localStorage.setItem(WALLET_STORAGE_KEY, encLegacy);
+    localStorage.setItem(WALLET_ADDRESS_KEY, evm.address);
+  }
+}
+
+export async function loadVaultLocally(password: string): Promise<VaultData | null> {
+  const encrypted = localStorage.getItem(VAULT_STORAGE_KEY);
+  if (!encrypted) return null;
+  try {
+    const decrypted = await decryptData(encrypted, password);
+    return JSON.parse(decrypted);
+  } catch {
+    return null;
+  }
+}
+
+export function hasStoredVault(): boolean {
+  return !!localStorage.getItem(VAULT_STORAGE_KEY);
+}
+
+export function getActiveAccountId(): string | null {
+  return localStorage.getItem(ACTIVE_ACCOUNT_KEY);
+}
+
+export function setActiveAccountId(id: string): void {
+  localStorage.setItem(ACTIVE_ACCOUNT_KEY, id);
 }
 
 // ===== INACTIVITY =====
