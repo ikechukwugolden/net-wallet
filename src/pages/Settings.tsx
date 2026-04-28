@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SUPPORTED_NETWORKS } from "@/lib/networks";
-import { ArrowLeft, User, Shield, Globe, DollarSign, Eye, EyeOff, Copy, Plus, CreditCard, ChevronRight, LogOut, Lock } from "lucide-react";
+import { ArrowLeft, User, Shield, Globe, DollarSign, Eye, EyeOff, Copy, Plus, CreditCard, ChevronRight, LogOut, Lock, Wallet, Check, Edit2 } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -14,14 +14,21 @@ import { clearWalletStorage } from "@/lib/wallet";
 const Settings = () => {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
-  const { wallet, address, lock } = useWallet();
+  const { wallet, address, lock, accounts, activeAccount, switchAccount, addAccount, renameAccount } = useWallet();
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [showSeed, setShowSeed] = useState(false);
   const [showKey, setShowKey] = useState(false);
   const [currency, setCurrency] = useState('USD');
   const [showAddNetwork, setShowAddNetwork] = useState(false);
+  const [newAccountName, setNewAccountName] = useState('');
+  const [newAccountChain, setNewAccountChain] = useState<'evm' | 'btc'>('evm');
+  const [walletPassword, setWalletPassword] = useState('');
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState('');
+  const [busy, setBusy] = useState(false);
 
   const sections = [
+    { id: 'wallets', label: 'Wallets', icon: Wallet, desc: `${accounts.length || 1} account${accounts.length === 1 ? '' : 's'}` },
     { id: 'profile', label: 'Profile', icon: User, desc: 'Email & account info' },
     { id: 'security', label: 'Security', icon: Shield, desc: 'Seed phrase & private key' },
     { id: 'networks', label: 'Networks', icon: Globe, desc: 'Manage chains' },
