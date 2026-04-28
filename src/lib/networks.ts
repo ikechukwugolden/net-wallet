@@ -1,8 +1,11 @@
+export type ChainKind = 'evm' | 'btc';
+
 export interface NetworkConfig {
   id: string;
   name: string;
   symbol: string;
-  chainId: number;
+  chainId: number;     // 0 for non-EVM
+  chainKind: ChainKind;
   explorerUrl: string;
   isTestnet: boolean;
   decimals: number;
@@ -10,6 +13,17 @@ export interface NetworkConfig {
 }
 
 export const SUPPORTED_NETWORKS: NetworkConfig[] = [
+  {
+    id: 'bitcoin',
+    name: 'Bitcoin',
+    symbol: 'BTC',
+    chainId: 0,
+    chainKind: 'btc',
+    explorerUrl: 'https://mempool.space',
+    isTestnet: false,
+    decimals: 8,
+    tokens: [{ symbol: 'BTC', name: 'Bitcoin', decimals: 8 }],
+  },
   {
     id: 'ethereum',
     name: 'Ethereum',
