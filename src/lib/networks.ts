@@ -5,7 +5,7 @@ export interface NetworkConfig {
   name: string;
   symbol: string;
   chainId: number;     // 0 for non-EVM
-  chainKind: ChainKind;
+  chainKind?: ChainKind; // defaults to 'evm' when omitted
   explorerUrl: string;
   isTestnet: boolean;
   decimals: number;
