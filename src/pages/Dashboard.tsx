@@ -1,16 +1,17 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { ArrowUpRight, ArrowDownLeft, CreditCard, ArrowLeftRight, Bell, Copy, Check, RefreshCw, Shield, Key, Link2, EyeOff } from "lucide-react";
+import { ArrowUpRight, ArrowDownLeft, CreditCard, ArrowLeftRight, Bell, Copy, Check, RefreshCw, Shield, Key, Link2, EyeOff, Sparkles, Info } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import TokenIcon from "@/components/TokenIcon";
 import BottomNav from "@/components/BottomNav";
 import UnlockScreen from "@/components/UnlockScreen";
+import AccountSwitcher from "@/components/AccountSwitcher";
 import { toast } from "sonner";
 import { useWallet } from "@/contexts/WalletContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { SUPPORTED_NETWORKS } from "@/lib/networks";
-import { hasStoredWallet } from "@/lib/wallet";
+import { hasStoredWallet, hasStoredVault } from "@/lib/wallet";
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -19,7 +20,7 @@ const Dashboard = () => {
   const [copied, setCopied] = useState(false);
 
   // Show unlock screen if wallet is locked
-  if (isLocked && hasStoredWallet()) {
+  if (isLocked && (hasStoredWallet() || hasStoredVault())) {
     return <UnlockScreen />;
   }
 
