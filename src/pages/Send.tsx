@@ -11,8 +11,9 @@ import { useWallet } from "@/contexts/WalletContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEmailVerified } from "@/hooks/useEmailVerification";
 import EmailVerificationGate from "@/components/EmailVerificationGate";
-import { SUPPORTED_NETWORKS } from "@/lib/networks";
+import { SUPPORTED_NETWORKS, getChainKind } from "@/lib/networks";
 import { buildAndSignTransaction, sendSignedTransaction, estimateGas } from "@/lib/blockchain";
+import { sendBtc, isValidBtcAddress } from "@/lib/bitcoin";
 import { FEE_PERCENTAGE, OWNER_WALLET, isValidAddress } from "@/lib/wallet";
 import { supabase } from "@/integrations/supabase/client";
 import UnlockScreen from "@/components/UnlockScreen";
@@ -20,7 +21,7 @@ import { hasStoredWallet } from "@/lib/wallet";
 
 const Send = () => {
   const navigate = useNavigate();
-  const { wallet, address, selectedNetwork, isLocked, refreshBalances, balances } = useWallet();
+  const { wallet, address, selectedNetwork, isLocked, refreshBalances, balances, activeAccount } = useWallet();
   const { user } = useAuth();
   const [toAddress, setToAddress] = useState('');
   const [amount, setAmount] = useState('');
@@ -31,12 +32,15 @@ const Send = () => {
   const { isVerified } = useEmailVerified();
 
   if (!isVerified) return <EmailVerificationGate action="send crypto" />;
-  if (isLocked && hasStoredWallet()) return <UnlockScreen />;
+  if (isLocked && (hasStoredWallet() || (activeAccount?.chainType === 'evm'))) return <UnlockScreen />;
 
   const network = SUPPORTED_NETWORKS.find(n => n.id === selectedNetwork);
+  const chainKind = getChainKind(selectedNetwork);
   const currentBalance = parseFloat(balances[selectedNetwork] || '0');
 
-  const addressError = toAddress && !isValidAddress(toAddress) ? 'Invalid wallet address' : '';
+  const validateRecipient = (addr: string) =>
+    chainKind === 'btc' ? isValidBtcAddress(addr) : isValidAddress(addr);
+  const addressError = toAddress && !validateRecipient(toAddress) ? 'Invalid wallet address' : '';
 
   const handleReview = async () => {
     if (!address) return;
