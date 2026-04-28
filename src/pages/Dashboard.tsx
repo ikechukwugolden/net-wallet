@@ -57,6 +57,7 @@ const Dashboard = () => {
           <h1 className="font-display text-lg font-semibold text-foreground">My Wallet</h1>
         </div>
         <div className="flex items-center gap-2">
+          <AccountSwitcher />
           <Select value={selectedNetwork} onValueChange={setSelectedNetwork}>
             <SelectTrigger className="h-8 w-auto gap-1 rounded-full border-border bg-secondary/50 px-3 text-xs text-foreground">
               <SelectValue />
