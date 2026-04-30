@@ -2,10 +2,12 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, ArrowUpRight, ArrowDownLeft, ArrowLeftRight, CreditCard } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ArrowDownLeft, ArrowLeftRight, ExternalLink, Copy } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { getNetworkById } from "@/lib/networks";
+import { toast } from "sonner";
 
 const TYPE_CONFIG: Record<string, { icon: any; color: string; bg: string; label: string }> = {
   send: { icon: ArrowUpRight, color: 'text-destructive', bg: 'bg-destructive/10', label: 'Sent' },
