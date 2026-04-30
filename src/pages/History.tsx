@@ -40,6 +40,19 @@ const History = () => {
   const [filter, setFilter] = useState<string>('all');
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
+  const [openTxId, setOpenTxId] = useState<string | null>(null);
+
+  const explorerTxUrl = (network: string, hash: string) => {
+    const net = getNetworkById(network);
+    if (!net) return null;
+    if (network === 'bitcoin') return `${net.explorerUrl}/tx/${hash}`;
+    return `${net.explorerUrl}/tx/${hash}`;
+  };
+
+  const copy = (v: string, label = 'Copied') => {
+    navigator.clipboard.writeText(v);
+    toast.success(label);
+  };
 
   useEffect(() => {
     if (!user) return;
