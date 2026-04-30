@@ -95,6 +95,7 @@ const Welcome = () => {
           <button onClick={() => navigate("/about")} className="text-xs text-muted-foreground hover:text-foreground">About</button>
           <button onClick={() => navigate("/privacy")} className="text-xs text-muted-foreground hover:text-foreground">Privacy</button>
           <button onClick={() => navigate("/terms")} className="text-xs text-muted-foreground hover:text-foreground">Terms</button>
+          <button onClick={() => navigate("/risk")} className="text-xs text-muted-foreground hover:text-foreground">Risk</button>
           <a href="mailto:support@netwallet.app" className="text-xs text-muted-foreground hover:text-foreground">Contact</a>
         </div>
         <p className="text-center text-[10px] text-muted-foreground/60 leading-relaxed pt-1">

@@ -1,0 +1,12 @@
+{
+  "name": "@netwallet/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NetWallet mobile app (Expo / React Native). See README to bootstrap locally.",
+  "scripts": {
+    "start": "echo 'Run: cd packages/mobile && npx expo install && npx expo start'"
+  },
+  "dependencies": {
+    "@netwallet/core": "*"
+  }
+}

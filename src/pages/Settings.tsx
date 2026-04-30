@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWallet } from "@/contexts/WalletContext";
 import { clearWalletStorage } from "@/lib/wallet";
+import { isBiometricSupported, isBiometricEnabled, enableBiometric, disableBiometric } from "@/lib/biometric";
 
 const Settings = () => {
   const navigate = useNavigate();
@@ -26,6 +27,9 @@ const Settings = () => {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const [busy, setBusy] = useState(false);
+  const [bioEnabled, setBioEnabled] = useState(isBiometricEnabled());
+  const [bioPassword, setBioPassword] = useState('');
+  const bioSupported = isBiometricSupported();
 
   const sections = [
     { id: 'wallets', label: 'Wallets', icon: Wallet, desc: `${accounts.length || 1} account${accounts.length === 1 ? '' : 's'}` },
@@ -210,6 +214,57 @@ const Settings = () => {
             <Button onClick={handleLock} variant="outline" className="w-full border-border text-foreground rounded-xl h-12">
               <Lock className="mr-2 h-4 w-4" /> Lock Wallet Now
             </Button>
+
+            {bioSupported && (
+              <div className="glass-card rounded-2xl p-5 space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="font-medium text-foreground text-sm">Biometric unlock</p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
+                      Use Face ID, Touch ID, or Windows Hello to unlock without typing your password. Your password remains required to disable this.
+                    </p>
+                  </div>
+                  <span className={`text-[10px] uppercase tracking-wide px-2 py-1 rounded-full ${bioEnabled ? 'bg-success/10 text-success' : 'bg-secondary/50 text-muted-foreground'}`}>
+                    {bioEnabled ? 'On' : 'Off'}
+                  </span>
+                </div>
+                {!bioEnabled ? (
+                  <>
+                    <Input
+                      type="password"
+                      placeholder="Confirm wallet password"
+                      value={bioPassword}
+                      onChange={e => setBioPassword(e.target.value)}
+                      className="h-10 bg-secondary/50 border-border text-foreground text-sm"
+                    />
+                    <Button
+                      disabled={!bioPassword}
+                      onClick={async () => {
+                        try {
+                          await enableBiometric(bioPassword);
+                          setBioEnabled(true);
+                          setBioPassword('');
+                          toast.success('Biometric unlock enabled');
+                        } catch (e: any) {
+                          toast.error(e?.message || 'Could not enable biometrics');
+                        }
+                      }}
+                      className="w-full h-10 rounded-xl gradient-primary text-primary-foreground text-sm font-semibold"
+                    >
+                      Enable biometric unlock
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    onClick={() => { disableBiometric(); setBioEnabled(false); toast.success('Biometric unlock disabled'); }}
+                    variant="outline"
+                    className="w-full h-10 rounded-xl border-border text-sm"
+                  >
+                    Disable biometric unlock
+                  </Button>
+                )}
+              </div>
+            )}
           </div>
         );
 

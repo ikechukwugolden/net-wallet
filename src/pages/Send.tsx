@@ -12,7 +12,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useEmailVerified } from "@/hooks/useEmailVerification";
 import EmailVerificationGate from "@/components/EmailVerificationGate";
 import { SUPPORTED_NETWORKS, getChainKind } from "@/lib/networks";
-import { buildAndSignTransaction, sendSignedTransaction, estimateGas } from "@/lib/blockchain";
+import { buildAndSignTransaction, sendSignedTransaction, estimateGasForTier, type GasTier } from "@/lib/blockchain";
 import { sendBtc, isValidBtcAddress } from "@/lib/bitcoin";
 import { FEE_PERCENTAGE, OWNER_WALLET, isValidAddress } from "@/lib/wallet";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,6 +27,7 @@ const Send = () => {
   const [amount, setAmount] = useState('');
   const [showConfirm, setShowConfirm] = useState(false);
   const [sending, setSending] = useState(false);
+  const [gasTier, setGasTier] = useState<GasTier>('medium');
   const [gasEstimate, setGasEstimate] = useState<string>('~$2.00');
 
   const { isVerified } = useEmailVerified();
@@ -56,7 +57,7 @@ const Send = () => {
       setGasEstimate('Network fee included');
     } else {
       try {
-        const gas = await estimateGas(selectedNetwork, address, toAddress);
+        const gas = await estimateGasForTier(selectedNetwork, address, toAddress, gasTier);
         setGasEstimate(`~${parseFloat(gas.gasCostEth).toFixed(6)} ${network?.symbol}`);
       } catch {
         setGasEstimate('Unable to estimate');
@@ -84,7 +85,8 @@ const Send = () => {
           selectedNetwork,
           toAddress,
           amount,
-          network.chainId
+          network.chainId,
+          gasTier,
         );
         txHash = await sendSignedTransaction(selectedNetwork, signedTx);
       }
@@ -115,7 +117,16 @@ const Send = () => {
         });
       }
 
-      toast.success(`Sent ${amount} ${network.symbol}! TX: ${txHash.slice(0, 10)}...`);
+      const explorer = network.explorerUrl
+        ? `${network.explorerUrl}/tx/${txHash}`
+        : null;
+      toast.success(`Sent ${amount} ${network.symbol}`, {
+        description: `Tx ${txHash.slice(0, 10)}…${txHash.slice(-6)}`,
+        action: explorer
+          ? { label: 'View', onClick: () => window.open(explorer, '_blank', 'noopener,noreferrer') }
+          : undefined,
+        duration: 8000,
+      });
       setShowConfirm(false);
       setAmount('');
       setToAddress('');
@@ -180,6 +191,36 @@ const Send = () => {
           />
           <p className="text-xs text-muted-foreground">Fee: {FEE_PERCENTAGE * 100}% service fee applies</p>
         </motion.div>
+
+        {chainKind === 'evm' && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="glass-card rounded-2xl p-5 mb-4">
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-sm text-muted-foreground">Network Fee Speed</p>
+              <span className="text-[10px] text-muted-foreground/60 uppercase tracking-wide">{gasTier}</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {(['low', 'medium', 'high'] as GasTier[]).map(tier => (
+                <button
+                  key={tier}
+                  type="button"
+                  onClick={() => setGasTier(tier)}
+                  className={`rounded-xl py-2.5 text-xs font-medium transition-all capitalize ${
+                    gasTier === tier
+                      ? 'gradient-primary text-primary-foreground shadow-md shadow-primary/20'
+                      : 'bg-secondary/50 text-muted-foreground hover:bg-secondary/80'
+                  }`}
+                >
+                  {tier === 'low' ? 'Slow' : tier === 'high' ? 'Fast' : 'Standard'}
+                </button>
+              ))}
+            </div>
+            <p className="text-[10px] text-muted-foreground/60 mt-2">
+              {gasTier === 'low' && 'Lowest cost, may take several minutes.'}
+              {gasTier === 'medium' && 'Recommended balance of cost and speed.'}
+              {gasTier === 'high' && 'Priority confirmation, higher gas cost.'}
+            </p>
+          </motion.div>
+        )}
 
         <Button
           className="w-full gradient-primary h-14 rounded-2xl text-base font-semibold text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-shadow"

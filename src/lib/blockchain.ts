@@ -65,23 +65,53 @@ export async function getTransactionCount(network: string, address: string): Pro
 
 // ===== FULL SEND FLOW =====
 
+export type GasTier = 'low' | 'medium' | 'high';
+
+// Multiplier applied to the network's base gas price for each tier.
+// Low = patient/cheap, Medium = default, High = priority.
+export const GAS_TIER_MULTIPLIER: Record<GasTier, number> = {
+  low: 0.85,
+  medium: 1.0,
+  high: 1.4,
+};
+
+function applyTier(gasPriceWei: string, tier: GasTier): bigint {
+  const base = BigInt(gasPriceWei);
+  // Use basis points to keep integer math: e.g. 1.4 -> 14000 / 10000.
+  const bps = BigInt(Math.round(GAS_TIER_MULTIPLIER[tier] * 10_000));
+  return (base * bps) / 10_000n;
+}
+
+export async function estimateGasForTier(
+  network: string,
+  from: string,
+  to: string,
+  tier: GasTier,
+): Promise<{ gasCostEth: string }> {
+  const { gas, gasPrice } = await estimateGas(network, from, to);
+  const cost = BigInt(gas) * applyTier(gasPrice, tier);
+  return { gasCostEth: ethers.formatEther(cost) };
+}
+
 export async function buildAndSignTransaction(
   privateKey: string,
   network: string,
   to: string,
   amountEth: string,
-  chainId: number
+  chainId: number,
+  tier: GasTier = 'medium'
 ): Promise<string> {
   const wallet = new ethers.Wallet(privateKey);
   const nonce = await getTransactionCount(network, wallet.address);
-  const gasPrice = await getGasPrice(network);
-  
+  const baseGasPrice = await getGasPrice(network);
+  const gasPrice = applyTier(baseGasPrice, tier);
+
   const tx: ethers.TransactionLike = {
     to,
     value: ethers.parseEther(amountEth),
     nonce,
     gasLimit: 21000n,
-    gasPrice: BigInt(gasPrice),
+    gasPrice,
     chainId,
   };
 
