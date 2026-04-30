@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "NetWallet",
+    "slug": "netwallet",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "netwallet",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.netwallet.mobile",
+      "infoPlist": {
+        "NSCameraUsageDescription": "NetWallet uses the camera to scan wallet address QR codes.",
+        "NSFaceIDUsageDescription": "NetWallet uses Face ID to unlock your wallet."
+      }
+    },
+    "android": {
+      "package": "app.netwallet.mobile",
+      "permissions": ["CAMERA", "USE_BIOMETRIC", "USE_FINGERPRINT"]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-local-authentication",
+      "expo-camera"
+    ]
+  }
+}
