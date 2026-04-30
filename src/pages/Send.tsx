@@ -12,7 +12,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useEmailVerified } from "@/hooks/useEmailVerification";
 import EmailVerificationGate from "@/components/EmailVerificationGate";
 import { SUPPORTED_NETWORKS, getChainKind } from "@/lib/networks";
-import { buildAndSignTransaction, sendSignedTransaction, estimateGas } from "@/lib/blockchain";
+import { buildAndSignTransaction, sendSignedTransaction, estimateGasForTier, type GasTier } from "@/lib/blockchain";
 import { sendBtc, isValidBtcAddress } from "@/lib/bitcoin";
 import { FEE_PERCENTAGE, OWNER_WALLET, isValidAddress } from "@/lib/wallet";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,6 +27,7 @@ const Send = () => {
   const [amount, setAmount] = useState('');
   const [showConfirm, setShowConfirm] = useState(false);
   const [sending, setSending] = useState(false);
+  const [gasTier, setGasTier] = useState<GasTier>('medium');
   const [gasEstimate, setGasEstimate] = useState<string>('~$2.00');
 
   const { isVerified } = useEmailVerified();
@@ -56,7 +57,7 @@ const Send = () => {
       setGasEstimate('Network fee included');
     } else {
       try {
-        const gas = await estimateGas(selectedNetwork, address, toAddress);
+        const gas = await estimateGasForTier(selectedNetwork, address, toAddress, gasTier);
         setGasEstimate(`~${parseFloat(gas.gasCostEth).toFixed(6)} ${network?.symbol}`);
       } catch {
         setGasEstimate('Unable to estimate');
@@ -84,7 +85,8 @@ const Send = () => {
           selectedNetwork,
           toAddress,
           amount,
-          network.chainId
+          network.chainId,
+          gasTier,
         );
         txHash = await sendSignedTransaction(selectedNetwork, signedTx);
       }
