@@ -110,38 +110,92 @@ const History = () => {
             {filtered.map((tx, i) => {
               const config = TYPE_CONFIG[tx.type] || TYPE_CONFIG.send;
               const Icon = config.icon;
+              const open = openTxId === tx.id;
+              const url = tx.tx_hash ? explorerTxUrl(tx.network, tx.tx_hash) : null;
               return (
                 <motion.div
                   key={tx.id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.04 }}
-                  className="glass-card flex items-center justify-between rounded-2xl p-4"
+                  className="glass-card rounded-2xl"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className={`flex h-10 w-10 items-center justify-center rounded-full ${config.bg}`}>
-                      <Icon className={`h-5 w-5 ${config.color}`} />
-                    </div>
-                    <div>
-                      <p className="font-semibold text-foreground text-sm">{config.label} {tx.token}</p>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-xs text-muted-foreground">{tx.network}</span>
-                        <span className="text-xs text-muted-foreground">•</span>
-                        <span className="text-xs text-muted-foreground">{new Date(tx.created_at).toLocaleDateString()}</span>
+                  <button
+                    onClick={() => setOpenTxId(open ? null : tx.id)}
+                    className="w-full flex items-center justify-between p-4 text-left"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`flex h-10 w-10 items-center justify-center rounded-full ${config.bg}`}>
+                        <Icon className={`h-5 w-5 ${config.color}`} />
                       </div>
-                      {tx.tx_hash && (
-                        <p className="text-[10px] text-muted-foreground/60 font-mono mt-0.5">{tx.tx_hash.slice(0, 16)}...</p>
-                      )}
+                      <div>
+                        <p className="font-semibold text-foreground text-sm">{config.label} {tx.token}</p>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <span className="text-xs text-muted-foreground">{tx.network}</span>
+                          <span className="text-xs text-muted-foreground">•</span>
+                          <span className="text-xs text-muted-foreground">{new Date(tx.created_at).toLocaleDateString()}</span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                  <div className="text-right">
-                    <p className={`text-sm font-semibold ${tx.type === 'send' ? 'text-destructive' : 'text-success'}`}>
-                      {tx.type === 'send' ? '-' : '+'}{tx.amount} {tx.token}
-                    </p>
-                    <span className={`inline-block mt-1 rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${STATUS_STYLE[tx.status] || ''}`}>
-                      {tx.status}
-                    </span>
-                  </div>
+                    <div className="text-right">
+                      <p className={`text-sm font-semibold ${tx.type === 'send' ? 'text-destructive' : 'text-success'}`}>
+                        {tx.type === 'send' ? '-' : '+'}{tx.amount} {tx.token}
+                      </p>
+                      <span className={`inline-block mt-1 rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${STATUS_STYLE[tx.status] || ''}`}>
+                        {tx.status}
+                      </span>
+                    </div>
+                  </button>
+
+                  {open && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      className="border-t border-border/40 px-4 py-3 space-y-2 text-xs"
+                    >
+                      {tx.from_address && (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-muted-foreground">From</span>
+                          <button onClick={() => copy(tx.from_address!, 'Address copied')} className="font-mono text-foreground truncate max-w-[60%] flex items-center gap-1">
+                            <span className="truncate">{tx.from_address}</span>
+                            <Copy className="h-3 w-3 text-muted-foreground shrink-0" />
+                          </button>
+                        </div>
+                      )}
+                      {tx.to_address && (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-muted-foreground">To</span>
+                          <button onClick={() => copy(tx.to_address!, 'Address copied')} className="font-mono text-foreground truncate max-w-[60%] flex items-center gap-1">
+                            <span className="truncate">{tx.to_address}</span>
+                            <Copy className="h-3 w-3 text-muted-foreground shrink-0" />
+                          </button>
+                        </div>
+                      )}
+                      {tx.tx_hash && (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-muted-foreground">Tx hash</span>
+                          <button onClick={() => copy(tx.tx_hash!, 'Hash copied')} className="font-mono text-foreground truncate max-w-[60%] flex items-center gap-1">
+                            <span className="truncate">{tx.tx_hash}</span>
+                            <Copy className="h-3 w-3 text-muted-foreground shrink-0" />
+                          </button>
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-muted-foreground">Time</span>
+                        <span className="text-foreground">{new Date(tx.created_at).toLocaleString()}</span>
+                      </div>
+                      {url && (
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-2 inline-flex items-center gap-1 text-primary text-xs font-medium hover:underline"
+                        >
+                          View on explorer <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
+                    </motion.div>
+                  )}
                 </motion.div>
               );
             })}
