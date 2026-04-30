@@ -138,16 +138,13 @@ const P2P = () => {
     Promise.all([fetchOffers(), fetchMyOffers(), fetchMyTrades()]).finally(() => setLoading(false));
   }, [fetchOffers, fetchMyOffers, fetchMyTrades]);
 
-  // Realtime subscription for trades
+  // Trade list refreshes after every user action (create / confirm / dispute)
+  // and on a 15s interval. Realtime broadcasts were removed for security —
+  // they exposed every authenticated user to other users' trade activity.
   useEffect(() => {
     if (!user) return;
-    const channel = supabase
-      .channel('p2p-trades')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'p2p_trades' }, () => {
-        fetchMyTrades();
-      })
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    const id = setInterval(fetchMyTrades, 15_000);
+    return () => clearInterval(id);
   }, [user, fetchMyTrades]);
 
   const handleCreateOffer = async () => {
