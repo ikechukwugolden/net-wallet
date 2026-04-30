@@ -183,6 +183,36 @@ const Send = () => {
           <p className="text-xs text-muted-foreground">Fee: {FEE_PERCENTAGE * 100}% service fee applies</p>
         </motion.div>
 
+        {chainKind === 'evm' && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="glass-card rounded-2xl p-5 mb-4">
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-sm text-muted-foreground">Network Fee Speed</p>
+              <span className="text-[10px] text-muted-foreground/60 uppercase tracking-wide">{gasTier}</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {(['low', 'medium', 'high'] as GasTier[]).map(tier => (
+                <button
+                  key={tier}
+                  type="button"
+                  onClick={() => setGasTier(tier)}
+                  className={`rounded-xl py-2.5 text-xs font-medium transition-all capitalize ${
+                    gasTier === tier
+                      ? 'gradient-primary text-primary-foreground shadow-md shadow-primary/20'
+                      : 'bg-secondary/50 text-muted-foreground hover:bg-secondary/80'
+                  }`}
+                >
+                  {tier === 'low' ? 'Slow' : tier === 'high' ? 'Fast' : 'Standard'}
+                </button>
+              ))}
+            </div>
+            <p className="text-[10px] text-muted-foreground/60 mt-2">
+              {gasTier === 'low' && 'Lowest cost, may take several minutes.'}
+              {gasTier === 'medium' && 'Recommended balance of cost and speed.'}
+              {gasTier === 'high' && 'Priority confirmation, higher gas cost.'}
+            </p>
+          </motion.div>
+        )}
+
         <Button
           className="w-full gradient-primary h-14 rounded-2xl text-base font-semibold text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-shadow"
           disabled={!toAddress || !amount || parseFloat(amount) <= 0 || !!addressError}
