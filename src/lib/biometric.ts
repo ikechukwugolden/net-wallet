@@ -103,7 +103,7 @@ export async function unlockWithBiometric(): Promise<string> {
       challenge,
       timeout: 60_000,
       userVerification: 'required',
-      allowCredentials: [{ type: 'public-key', id: base64UrlToBytes(credId) }],
+      allowCredentials: [{ type: 'public-key', id: base64UrlToBytes(credId).buffer as ArrayBuffer }],
       rpId: window.location.hostname,
     },
   }) as PublicKeyCredential | null;
