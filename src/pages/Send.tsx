@@ -117,7 +117,16 @@ const Send = () => {
         });
       }
 
-      toast.success(`Sent ${amount} ${network.symbol}! TX: ${txHash.slice(0, 10)}...`);
+      const explorer = network.explorerUrl
+        ? `${network.explorerUrl}/tx/${txHash}`
+        : null;
+      toast.success(`Sent ${amount} ${network.symbol}`, {
+        description: `Tx ${txHash.slice(0, 10)}…${txHash.slice(-6)}`,
+        action: explorer
+          ? { label: 'View', onClick: () => window.open(explorer, '_blank', 'noopener,noreferrer') }
+          : undefined,
+        duration: 8000,
+      });
       setShowConfirm(false);
       setAmount('');
       setToAddress('');
