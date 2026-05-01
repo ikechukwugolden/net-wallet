@@ -219,15 +219,22 @@ const Settings = () => {
             )}
             <div className="glass-card rounded-2xl p-5">
               <div className="flex items-center justify-between mb-3">
-                <p className="font-medium text-foreground">Private Key</p>
+                <div>
+                  <p className="font-medium text-foreground">Private Key</p>
+                  {activeAccount && (
+                    <p className="text-[10px] text-muted-foreground mt-0.5">
+                      For {activeAccount.name} ({activeAccount.chainType.toUpperCase()})
+                    </p>
+                  )}
+                </div>
                 <button onClick={() => setShowKey(!showKey)}>
                   {showKey ? <EyeOff className="h-4 w-4 text-muted-foreground" /> : <Eye className="h-4 w-4 text-muted-foreground" />}
                 </button>
               </div>
-              {showKey && wallet ? (
+              {showKey && (activeAccount?.privateKey || wallet?.privateKey) ? (
                 <div className="flex items-center gap-2">
-                  <p className="font-mono text-xs text-foreground break-all">{wallet.privateKey}</p>
-                  <button onClick={() => { navigator.clipboard.writeText(wallet.privateKey); toast.success("Copied!"); }}>
+                  <p className="font-mono text-xs text-foreground break-all flex-1">{activeAccount?.privateKey || wallet?.privateKey}</p>
+                  <button onClick={() => { navigator.clipboard.writeText(activeAccount?.privateKey || wallet!.privateKey); toast.success("Copied!"); }}>
                     <Copy className="h-4 w-4 text-primary shrink-0" />
                   </button>
                 </div>
