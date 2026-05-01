@@ -147,7 +147,11 @@ const Settings = () => {
           </div>
         );
 
-      case 'profile':
+      case 'profile': {
+        const displayAddress = activeAccount?.address || address;
+        const displayLabel = activeAccount
+          ? `${activeAccount.name} • ${activeAccount.chainType.toUpperCase()}`
+          : 'Wallet Address';
         return (
           <div className="space-y-4">
             <div className="glass-card rounded-2xl p-5">
@@ -155,18 +159,38 @@ const Settings = () => {
               <p className="text-foreground font-medium">{user?.email || 'N/A'}</p>
             </div>
             <div className="glass-card rounded-2xl p-5">
-              <p className="text-sm text-muted-foreground mb-1">Wallet Address</p>
+              <p className="text-sm text-muted-foreground mb-2">{displayLabel}</p>
               <div className="flex items-center gap-2">
-                <p className="text-foreground font-mono text-xs truncate flex-1">{address || 'No wallet'}</p>
-                {address && (
-                  <button onClick={() => { navigator.clipboard.writeText(address); toast.success("Copied!"); }} className="shrink-0">
+                <p className="text-foreground font-mono text-xs break-all flex-1">{displayAddress || 'No wallet'}</p>
+                {displayAddress && (
+                  <button onClick={() => { navigator.clipboard.writeText(displayAddress); toast.success("Copied!"); }} className="shrink-0">
                     <Copy className="h-4 w-4 text-primary" />
                   </button>
                 )}
               </div>
             </div>
+            {accounts.length > 1 && (
+              <div className="glass-card rounded-2xl p-5 space-y-2">
+                <p className="text-sm text-muted-foreground mb-1">All your wallets</p>
+                {accounts.map(acc => (
+                  <div key={acc.id} className="flex items-center gap-2 rounded-xl bg-secondary/40 px-3 py-2">
+                    <div className={`h-7 w-7 rounded-lg flex items-center justify-center text-[10px] font-bold ${acc.chainType === 'btc' ? 'bg-warning/15 text-warning' : 'bg-primary/15 text-primary'}`}>
+                      {acc.chainType === 'btc' ? 'BTC' : 'EVM'}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs text-foreground font-medium truncate">{acc.name}</p>
+                      <p className="text-[10px] text-muted-foreground font-mono truncate">{acc.address}</p>
+                    </div>
+                    <button onClick={() => { navigator.clipboard.writeText(acc.address); toast.success("Copied!"); }} className="shrink-0">
+                      <Copy className="h-3.5 w-3.5 text-primary" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         );
+      }
 
       case 'security':
         return (
