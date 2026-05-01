@@ -213,13 +213,12 @@ const P2P = () => {
   };
 
   const handleConfirmPayment = async (trade: P2PTrade) => {
-    const update = trade.buyer_id === user?.id
-      ? { buyer_confirmed_at: new Date().toISOString(), status: 'paid' }
-      : { seller_confirmed_at: new Date().toISOString(), status: 'released' };
-
-    const { error } = await supabase.from('p2p_trades').update(update as any).eq('id', trade.id);
-    if (error) {
-      toast.error('Failed to update trade');
+    const action = trade.buyer_id === user?.id ? 'confirm_payment' : 'release';
+    const { data, error } = await supabase.functions.invoke('p2p-trade-action', {
+      body: { trade_id: trade.id, action },
+    });
+    if (error || (data as any)?.error) {
+      toast.error((data as any)?.error || 'Failed to update trade');
       return;
     }
     toast.success(trade.buyer_id === user?.id ? 'Payment confirmed!' : 'Crypto released!');
@@ -227,7 +226,13 @@ const P2P = () => {
   };
 
   const handleDispute = async (trade: P2PTrade) => {
-    await supabase.from('p2p_trades').update({ status: 'disputed' } as any).eq('id', trade.id);
+    const { data, error } = await supabase.functions.invoke('p2p-trade-action', {
+      body: { trade_id: trade.id, action: 'dispute' },
+    });
+    if (error || (data as any)?.error) {
+      toast.error((data as any)?.error || 'Failed to raise dispute');
+      return;
+    }
     toast.info('Dispute raised. Our team will review.');
     fetchMyTrades();
   };

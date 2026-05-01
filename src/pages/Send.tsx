@@ -91,18 +91,19 @@ const Send = () => {
         txHash = await sendSignedTransaction(selectedNetwork, signedTx);
       }
 
-      await supabase.from('transactions').insert({
-        user_id: user.id,
-        wallet_address: activeAccount.address,
-        type: 'send',
-        amount: parseFloat(amount),
-        token: network.symbol,
-        network: selectedNetwork,
-        to_address: toAddress,
-        from_address: activeAccount.address,
-        tx_hash: txHash,
-        status: 'completed',
-        fee_amount: parseFloat(amount) * FEE_PERCENTAGE,
+      await supabase.functions.invoke('record-transaction', {
+        body: {
+          wallet_address: activeAccount.address,
+          type: 'send',
+          amount: parseFloat(amount),
+          token: network.symbol,
+          network: selectedNetwork,
+          to_address: toAddress,
+          from_address: activeAccount.address,
+          tx_hash: txHash,
+          status: 'completed',
+          fee_amount: parseFloat(amount) * FEE_PERCENTAGE,
+        },
       });
 
       // Log earnings via server-side edge function (EVM only)
