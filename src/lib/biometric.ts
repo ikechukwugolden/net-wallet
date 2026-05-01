@@ -33,10 +33,24 @@ function base64UrlToBytes(s: string): Uint8Array {
   return out;
 }
 
+/**
+ * True only when WebAuthn is present AND this document is allowed to use it.
+ * Inside cross-origin iframes (e.g. the Lovable preview) the
+ * `publickey-credentials-create` / `-get` Permissions Policy features are
+ * disabled by default, so we hide the biometric UI there to avoid console
+ * warnings and a guaranteed NotAllowedError.
+ */
 export function isBiometricSupported(): boolean {
-  return typeof window !== 'undefined'
-    && !!window.PublicKeyCredential
-    && !!navigator.credentials;
+  if (typeof window === 'undefined') return false;
+  if (!window.PublicKeyCredential || !navigator.credentials) return false;
+  try {
+    const inIframe = window.self !== window.top;
+    if (inIframe) return false;
+  } catch {
+    // Accessing window.top across origins throws — that means we're framed.
+    return false;
+  }
+  return true;
 }
 
 export function isBiometricEnabled(): boolean {
@@ -58,24 +72,33 @@ export async function enableBiometric(password: string): Promise<void> {
   const challenge = crypto.getRandomValues(new Uint8Array(32));
   const userId = crypto.getRandomValues(new Uint8Array(16));
 
-  const cred = await navigator.credentials.create({
-    publicKey: {
-      challenge,
-      rp: { name: RP_NAME, id: window.location.hostname },
-      user: { id: userId, name: 'netwallet-user', displayName: 'NetWallet user' },
-      pubKeyCredParams: [
-        { type: 'public-key', alg: -7 },   // ES256
-        { type: 'public-key', alg: -257 }, // RS256
-      ],
-      authenticatorSelection: {
-        authenticatorAttachment: 'platform',
-        userVerification: 'required',
-        residentKey: 'preferred',
+  let cred: PublicKeyCredential | null;
+  try {
+    cred = await navigator.credentials.create({
+      publicKey: {
+        challenge,
+        rp: { name: RP_NAME, id: window.location.hostname },
+        user: { id: userId, name: 'netwallet-user', displayName: 'NetWallet user' },
+        pubKeyCredParams: [
+          { type: 'public-key', alg: -7 },   // ES256
+          { type: 'public-key', alg: -257 }, // RS256
+        ],
+        authenticatorSelection: {
+          authenticatorAttachment: 'platform',
+          userVerification: 'required',
+          residentKey: 'preferred',
+        },
+        timeout: 60_000,
+        attestation: 'none',
       },
-      timeout: 60_000,
-      attestation: 'none',
-    },
-  }) as PublicKeyCredential | null;
+    }) as PublicKeyCredential | null;
+  } catch (err) {
+    const name = (err as { name?: string })?.name;
+    if (name === 'NotAllowedError' || name === 'SecurityError') {
+      throw new Error('Biometrics are blocked in this preview window. Open the published app to enable them.');
+    }
+    throw err;
+  }
 
   if (!cred) throw new Error('Biometric enrollment cancelled.');
 
