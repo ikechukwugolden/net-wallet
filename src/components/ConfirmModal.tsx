@@ -128,6 +128,7 @@ const ConfirmModal = ({ open, onClose, onConfirm, title, details, type = 'send',
               </div>
             </div>
           </motion.div>
+        </div>
         </>
       )}
     </AnimatePresence>
