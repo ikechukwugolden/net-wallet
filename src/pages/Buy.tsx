@@ -61,16 +61,17 @@ const Buy = () => {
         if (data?.status === 'success') {
           toast.success('Payment successful! Your crypto will be credited shortly.');
           if (user) {
-            await supabase.from('transactions').insert({
-              user_id: user.id,
-              wallet_address: address || '',
-              type: 'buy',
-              amount: data.data?.amount ? data.data.amount / 100 : 0,
-              token: data.data?.metadata?.crypto_token || 'ETH',
-              network: 'ethereum',
-              status: 'completed',
-              tx_hash: verifyRef,
-              fee_amount: (data.data?.amount || 0) / 100 * FEE_PERCENTAGE,
+            await supabase.functions.invoke('record-transaction', {
+              body: {
+                wallet_address: address || '',
+                type: 'buy',
+                amount: data.data?.amount ? data.data.amount / 100 : 0,
+                token: data.data?.metadata?.crypto_token || 'ETH',
+                network: 'ethereum',
+                status: 'completed',
+                tx_hash: verifyRef,
+                fee_amount: (data.data?.amount || 0) / 100 * FEE_PERCENTAGE,
+              },
             });
             await supabase.functions.invoke('record-earning', {
               body: {
