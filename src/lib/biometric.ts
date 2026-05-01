@@ -33,10 +33,24 @@ function base64UrlToBytes(s: string): Uint8Array {
   return out;
 }
 
+/**
+ * True only when WebAuthn is present AND this document is allowed to use it.
+ * Inside cross-origin iframes (e.g. the Lovable preview) the
+ * `publickey-credentials-create` / `-get` Permissions Policy features are
+ * disabled by default, so we hide the biometric UI there to avoid console
+ * warnings and a guaranteed NotAllowedError.
+ */
 export function isBiometricSupported(): boolean {
-  return typeof window !== 'undefined'
-    && !!window.PublicKeyCredential
-    && !!navigator.credentials;
+  if (typeof window === 'undefined') return false;
+  if (!window.PublicKeyCredential || !navigator.credentials) return false;
+  try {
+    const inIframe = window.self !== window.top;
+    if (inIframe) return false;
+  } catch {
+    // Accessing window.top across origins throws — that means we're framed.
+    return false;
+  }
+  return true;
 }
 
 export function isBiometricEnabled(): boolean {
