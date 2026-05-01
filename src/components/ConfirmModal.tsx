@@ -70,11 +70,12 @@ const ConfirmModal = ({ open, onClose, onConfirm, title, details, type = 'send',
     <AnimatePresence>
       {open && (
         <>
+        <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center md:p-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm"
+            className="absolute inset-0 bg-background/80 backdrop-blur-sm"
             onClick={onClose}
           />
           <motion.div
@@ -82,9 +83,9 @@ const ConfirmModal = ({ open, onClose, onConfirm, title, details, type = 'send',
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 100, scale: 0.95 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed bottom-0 left-0 right-0 z-50 mx-auto w-full max-w-lg md:max-w-xl lg:max-w-2xl md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:px-4"
+            className="relative w-full max-w-lg md:max-w-xl lg:max-w-2xl"
           >
-            <div className="glass-card-strong rounded-t-3xl md:rounded-3xl p-6 md:p-8 pb-8 max-h-[85vh] flex flex-col">
+            <div className="glass-card-strong rounded-t-3xl md:rounded-3xl p-6 md:p-8 pb-8 max-h-[90vh] md:max-h-[85vh] flex flex-col">
               <div className="flex items-center justify-between mb-5">
                 <h3 className="font-display text-lg md:text-xl font-bold text-foreground">{title}</h3>
                 <button onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary/50 hover:bg-secondary/80 transition-colors">
